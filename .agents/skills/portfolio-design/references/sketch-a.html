@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sketch A: Down the stack</title>
+<script>
+  document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&display=swap">
+<style>
+  :root {
+    color-scheme: light;
+    --surface: #eef2f6;
+    --ink: #16222f;
+    --ink-soft: #4b5b6c;
+    --marker: #f2a93b;
+    --on-dark: #eaf1f7;
+    --on-dark-soft: #b9cadb;
+    --deep: #0e2138;
+    --l1: #e2e9f0; --l1-fg: var(--ink); --l1-soft: var(--ink-soft);
+    --l2: #a9bccf; --l2-fg: var(--ink); --l2-soft: #33475b;
+    --l3: #42648a; --l3-fg: var(--on-dark); --l3-soft: #d6e1ec;
+    --l4: #1b3654; --l4-fg: var(--on-dark); --l4-soft: var(--on-dark-soft);
+    --gauge-w: 11rem;
+    --measure: 38rem;
+  }
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --surface: #111c28;
+    --ink: #e6eef6;
+    --ink-soft: #a9bcd0;
+    --deep: #070f1a;
+    --l1: #2a3c52; --l1-fg: var(--ink); --l1-soft: var(--ink-soft);
+    --l2: #213248; --l2-fg: var(--ink); --l2-soft: var(--ink-soft);
+    --l3: #19283d; --l3-fg: var(--ink); --l3-soft: var(--ink-soft);
+    --l4: #101d30; --l4-fg: var(--ink); --l4-soft: var(--ink-soft);
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: "Mona Sans", system-ui, sans-serif;
+    font-size: 1.125rem;
+    line-height: 1.6;
+    color: var(--ink);
+    background: var(--surface);
+  }
+  h1, h2, h3, p, figure { margin: 0; }
+  a { color: inherit; text-underline-offset: 0.2em; }
+  :focus-visible { box-shadow: 0 0 0 2px var(--marker); outline: 2px solid var(--ink); outline-offset: 2px; }
+
+  /* Scroll progress doubles as a depth gauge */
+  .depth-bar {
+    position: fixed; inset: 0 0 auto; z-index: 20; height: 4px; background: var(--marker);
+    transform: scaleX(0); transform-origin: 0 50%;
+    animation: depth-grow 1ms linear both;
+    animation-timeline: scroll(root);
+  }
+  @keyframes depth-grow { to { transform: scaleX(1); } }
+
+  /* Language and theme */
+  .utility {
+    max-width: 80rem; margin: 0 auto; padding: 1.25rem 2rem 0;
+    display: flex; justify-content: flex-end; align-items: center; gap: 1.25rem; font-size: 0.95rem;
+  }
+  .lang { display: flex; gap: 0.25rem; }
+  .lang a { padding: 0.3rem 0.55rem; color: var(--ink-soft); font-weight: 600; text-decoration: none; }
+  .lang a[aria-current="true"] { color: var(--ink); box-shadow: inset 0 -2px 0 var(--marker); }
+  .theme-toggle {
+    padding: 0.35rem 0.8rem; border: 2px solid var(--ink); border-radius: 0.375rem;
+    background: transparent; color: var(--ink); cursor: pointer;
+    font: inherit; font-size: 0.95rem; font-weight: 600;
+  }
+  .theme-toggle[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+
+  /* Hero */
+  .hero {
+    max-width: 80rem; margin: 0 auto; padding: 4rem 2rem 5rem;
+    display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(19rem, 1fr);
+    gap: 5rem; align-items: end;
+  }
+  .portrait {
+    display: grid; place-items: center; width: 5.5rem; height: 5.5rem; margin-bottom: 1.75rem;
+    border-radius: 50%; background: var(--l2); color: var(--l2-fg); font-size: 0.85rem; font-weight: 600;
+  }
+  .hero h1 {
+    font-size: clamp(3.25rem, 7.2vw, 6rem); line-height: 1.18;
+    font-weight: 800; font-stretch: 125%; letter-spacing: -0.015em;
+  }
+  .role { margin-top: 1.5rem; font-size: 1.4rem; line-height: 1.35; font-weight: 650; }
+  .lede { margin-top: 0.9rem; max-width: 34rem; font-size: 1.2rem; line-height: 1.55; color: var(--ink-soft); }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 2.25rem 0 0; padding: 0; list-style: none; }
+  .actions a {
+    display: inline-block; padding: 0.7rem 1.15rem;
+    border: 2px solid currentColor; border-radius: 0.375rem;
+    font-size: 1rem; font-weight: 650; text-decoration: none;
+  }
+  .built { margin-top: 1.5rem; font-size: 0.95rem; color: var(--ink-soft); }
+
+  /* Cross-section: one band per career layer, thickness = time */
+  .xsec ol { list-style: none; margin: 0; padding: 0; border-radius: 0.5rem; overflow: hidden; }
+  .xsec li {
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    min-height: calc(2rem + var(--yrs) * 1.25rem); padding: 0 1.1rem;
+    background: var(--bg); color: var(--fg); font-size: 0.98rem;
+  }
+  .xsec a { font-weight: 700; font-stretch: var(--w); text-decoration: none; }
+  .xsec a:hover { text-decoration: underline; }
+  .xsec .now { display: inline-flex; align-items: center; gap: 0.45rem; font-weight: 650; }
+  .xsec .now::before { content: ""; width: 0.65rem; height: 0.65rem; border-radius: 50%; background: var(--marker); }
+  .xsec figcaption { margin-top: 0.8rem; font-size: 0.92rem; color: var(--ink-soft); }
+
+  /* Tabs */
+  .tabs {
+    max-width: 80rem; margin: 0 auto; padding: 0 2rem;
+    display: flex; gap: 0.25rem; overflow-x: auto; scrollbar-width: none;
+    border-bottom: 2px solid var(--ink);
+  }
+  .tabs button {
+    flex: none; padding: 0.7rem 1.3rem; border: 0; border-radius: 0.375rem 0.375rem 0 0;
+    background: transparent; color: var(--ink-soft); cursor: pointer; white-space: nowrap;
+    font: inherit; font-size: 1.05rem; font-weight: 650;
+  }
+  .tabs button[aria-selected="true"] { background: var(--ink); color: var(--surface); }
+
+  /* The descent */
+  .descent { timeline-scope: --tl1, --tl2, --tl3, --tl4; }
+  .gauge { position: sticky; top: 2rem; z-index: 5; height: 0; max-width: 80rem; margin: 0 auto; padding: 0 2rem; }
+  .gauge ol {
+    list-style: none; margin: 0; padding: 0.6rem 0; width: var(--gauge-w);
+    background: var(--surface); border: 2px solid var(--ink); border-radius: 0.5rem; font-size: 0.95rem;
+  }
+  .gauge a {
+    display: block; padding: 0.3rem 0.9rem; border-left: 4px solid transparent;
+    color: var(--ink-soft); text-decoration: none;
+    animation: here 1ms linear;
+  }
+  .gauge li:nth-child(1) a { animation-timeline: --tl1; }
+  .gauge li:nth-child(2) a { animation-timeline: --tl2; }
+  .gauge li:nth-child(3) a { animation-timeline: --tl3; }
+  .gauge li:nth-child(4) a { animation-timeline: --tl4; }
+  .gauge a { animation-range: cover 50vh cover calc(100% - 50vh); }
+  @keyframes here { from, to { color: var(--ink); border-left-color: var(--marker); font-weight: 700; } }
+
+  .layer { padding: 7rem 2rem 7.5rem; background: var(--bg); color: var(--fg); }
+  #browser { --bg: var(--l1); --fg: var(--l1-fg); --soft: var(--l1-soft); --w: 125%; view-timeline-name: --tl1; }
+  #full-stack { --bg: var(--l2); --fg: var(--l2-fg); --soft: var(--l2-soft); --w: 108%; view-timeline-name: --tl2; }
+  #services { --bg: var(--l3); --fg: var(--l3-fg); --soft: var(--l3-soft); --w: 92%; view-timeline-name: --tl3; }
+  #platform { --bg: var(--l4); --fg: var(--l4-fg); --soft: var(--l4-soft); --w: 75%; view-timeline-name: --tl4; }
+  .layer-inner, .bottom-inner { max-width: 80rem; margin: 0 auto; padding-left: calc(var(--gauge-w) + 5rem); }
+  .layer h2 {
+    font-size: clamp(3rem, 7vw, 5.75rem); line-height: 1;
+    font-weight: 800; font-stretch: var(--w); letter-spacing: -0.01em;
+  }
+  .span { margin-top: 0.75rem; font-size: 1.05rem; font-weight: 600; color: var(--soft); }
+  .thesis { margin-top: 1.5rem; max-width: var(--measure); font-size: 1.4rem; line-height: 1.45; }
+  .entries { display: grid; gap: 2.75rem; max-width: var(--measure); margin-top: 3rem; }
+  .entry h3 { font-size: 1.45rem; line-height: 1.3; font-weight: 700; }
+  .entry .meta { margin-top: 0.2rem; font-size: 1rem; color: var(--soft, var(--ink-soft)); }
+  .entry .body { margin-top: 0.8rem; }
+  .entry .tools { margin-top: 0.7rem; font-size: 1rem; color: var(--soft); }
+
+  .panel { max-width: 80rem; margin: 0 auto; padding: 5rem 2rem 7rem; }
+  .panel .thesis { margin-top: 0; }
+
+  /* Bottom of the stack */
+  .bottom { padding: 7rem 2rem 3rem; background: var(--deep); color: var(--on-dark); }
+  .bottom h2 { font-size: clamp(2.75rem, 6vw, 5rem); line-height: 1; font-weight: 800; font-stretch: 75%; }
+  .colophon {
+    max-width: 46rem; margin-top: 6rem; padding-top: 1.5rem;
+    border-top: 1px solid rgb(234 241 247 / 0.25);
+    font-size: 0.95rem; color: var(--on-dark-soft);
+  }
+  .colophon p + p { margin-top: 0.5rem; }
+  .colophon a { color: var(--on-dark); }
+
+  @media (max-width: 64rem) {
+    .hero { grid-template-columns: 1fr; gap: 3rem; padding-top: 3rem; }
+    .gauge { display: none; }
+    .layer-inner, .bottom-inner { padding-left: 0; }
+  }
+  @media (max-width: 40rem) {
+    body { font-size: 1.0625rem; }
+    .utility, .hero, .layer, .bottom, .panel { padding-left: 1.25rem; padding-right: 1.25rem; }
+    .hero { padding-top: 2rem; padding-bottom: 3.5rem; }
+    .tabs { padding: 0 1.25rem; }
+    .tabs button { padding: 0.65rem 0.9rem; }
+    .layer { padding-top: 4.5rem; padding-bottom: 5rem; }
+    .thesis { font-size: 1.25rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .depth-bar { display: none; }
+    .gauge a { animation: none; }
+  }
+</style>
+</head>
+<body>
+<div class="depth-bar" aria-hidden="true"></div>
+
+<div class="utility">
+  <nav class="lang" aria-label="Language">
+    <a href="#" lang="en" aria-current="true">English</a>
+    <a href="#" lang="ro">Română</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-pressed="false">Dark mode</button>
+</div>
+
+<header class="hero">
+  <div>
+    <div class="portrait" role="img" aria-label="Portrait placeholder">Portrait</div>
+    <h1>Ștefan<br>Nedelcu</h1>
+    <p class="role">Software engineer at Microsoft, on the Azure Storage API.</p>
+    <p class="lede">My work has moved steadily down the stack: from web screens, to banking services, to the code that parses, authorizes, throttles and bills every Azure Storage request. I also teach Cloud Computing with Azure at the University of Bucharest.</p>
+    <ul class="actions">
+      <li><a href="#">LinkedIn</a></li>
+      <li><a href="#">GitHub</a></li>
+    </ul>
+    <p class="built">Built with GitHub Copilot, hosted on Azure. <a href="#">How this site is built</a></p>
+  </div>
+  <figure class="xsec">
+    <ol>
+      <li style="--bg: var(--l1); --fg: var(--l1-fg); --yrs: 2; --w: 125%"><a href="#browser">Browser</a><span>2020–2022</span></li>
+      <li style="--bg: var(--l2); --fg: var(--l2-fg); --yrs: 1; --w: 108%"><a href="#full-stack">Full stack</a><span>2022–2023</span></li>
+      <li style="--bg: var(--l3); --fg: var(--l3-fg); --yrs: 1.5; --w: 92%"><a href="#services">Services</a><span>2023–2025</span></li>
+      <li style="--bg: var(--l4); --fg: var(--l4-fg); --yrs: 1.75; --w: 75%"><a href="#platform">Platform</a><span class="now">2025–now</span></li>
+    </ol>
+    <figcaption>Each layer is one stretch of my career. Thicker means longer.</figcaption>
+  </figure>
+</header>
+
+<div class="tabs" role="tablist" aria-label="Career story">
+  <button role="tab" id="tab-work" aria-controls="panel-work" aria-selected="true">Work</button>
+  <button role="tab" id="tab-edu" aria-controls="panel-edu" aria-selected="false" tabindex="-1">Education</button>
+  <button role="tab" id="tab-teach" aria-controls="panel-teach" aria-selected="false" tabindex="-1">Teaching and volunteering</button>
+</div>
+
+<main>
+  <div id="panel-work" class="descent" role="tabpanel" aria-labelledby="tab-work">
+    <nav class="gauge" aria-label="Layers">
+      <ol>
+        <li><a href="#browser">Browser</a></li>
+        <li><a href="#full-stack">Full stack</a></li>
+        <li><a href="#services">Services</a></li>
+        <li><a href="#platform">Platform</a></li>
+      </ol>
+    </nav>
+
+    <section class="layer" id="browser">
+      <div class="layer-inner">
+        <h2>Browser</h2>
+        <p class="span">2020–2022, Bucharest</p>
+        <p class="thesis">First production code: features people could see and click.</p>
+        <div class="entries">
+          <article class="entry">
+            <h3>Intern, then junior software engineer, Equilobe Software</h3>
+            <p class="meta">Jul 2020 – Jul 2022</p>
+            <p class="body">Full-stack work on a US-based social media and board-recruitment platform. Owned features across the whole development cycle, ran Scrum, and agreed requirements directly with stakeholders.</p>
+            <p class="tools">.NET, HTML, CSS, JavaScript, knockout.js, MySQL, Elasticsearch, AWS, TeamCity, Cypress</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="layer" id="full-stack">
+      <div class="layer-inner">
+        <h2>Full stack</h2>
+        <p class="span">2022–2023, Alkmaar, Netherlands</p>
+        <p class="thesis">Both ends of a product that large banks rely on.</p>
+        <div class="entries">
+          <article class="entry">
+            <h3>Software engineer, NICE Systems</h3>
+            <p class="meta">Aug 2022 – Aug 2023</p>
+            <p class="body">A compliance recording platform used by some of the world's largest financial institutions. Scalable, well-tested code with a focus on performance and security, coordinated across several Scrum teams.</p>
+            <p class="tools">.NET 6, Angular, Jira, Bitbucket, Bamboo, Confluence</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="layer" id="services">
+      <div class="layer-inner">
+        <h2>Services</h2>
+        <p class="span">2023–2025, Bucharest</p>
+        <p class="thesis">Behind the screens: modernizing a core banking system.</p>
+        <div class="entries">
+          <article class="entry">
+            <h3>Software engineer, Equilobe Software</h3>
+            <p class="meta">Sep 2023 – Mar 2025</p>
+            <p class="body">Maintained a core banking system and helped modernize it with new microservices and Web APIs, working directly with key stakeholders on requirements.</p>
+            <p class="tools">.NET, Python, PL/SQL, WPF</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="layer" id="platform">
+      <div class="layer-inner">
+        <h2>Platform</h2>
+        <p class="span">2025–now, Bucharest</p>
+        <p class="thesis">The front door of Azure Storage.</p>
+        <div class="entries">
+          <article class="entry">
+            <h3>Software engineer, Microsoft</h3>
+            <p class="meta">Mar 2025 – now</p>
+            <p class="body">On the team behind the Azure Storage API, focused on protocol parsing, authentication and authorization, throttling and billing. Part of the live-site rotation, troubleshooting incidents.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="panel-edu" class="panel" role="tabpanel" aria-labelledby="tab-edu" hidden>
+    <p class="thesis">Computer science from high school on, then software engineering and IT management at POLITEHNICA Bucharest.</p>
+    <div class="entries">
+      <article class="entry">
+        <h3>Baccalaureate, final grade 9.73</h3>
+        <p class="meta">"Tudor Vianu" National College of Computer Science, Sep 2014 – Jun 2018</p>
+      </article>
+      <article class="entry">
+        <h3>BSc, Software Engineering</h3>
+        <p class="meta">POLITEHNICA University of Bucharest, Oct 2018 – Jul 2022</p>
+        <p class="body">Faculty of Automation and Computers, Information Technology specialization.</p>
+      </article>
+      <article class="entry">
+        <h3>MSc, Management in Information Technology</h3>
+        <p class="meta">POLITEHNICA University of Bucharest, Oct 2023 – Sep 2025</p>
+      </article>
+    </div>
+  </div>
+
+  <div id="panel-teach" class="panel" role="tabpanel" aria-labelledby="tab-teach" hidden>
+    <p class="thesis">I have always taught alongside the day job: from block coding for kids to Cloud Computing at university.</p>
+    <div class="entries">
+      <article class="entry">
+        <h3>Private tutor</h3>
+        <p class="meta">Sep 2016 – Sep 2020</p>
+        <p class="body">Math for primary and secondary school pupils. Math and informatics for high-school students preparing for the Baccalaureate.</p>
+      </article>
+      <article class="entry">
+        <h3>ICT trainer, Logiscool</h3>
+        <p class="meta">Jun 2019 – Feb 2020</p>
+        <p class="body">Taught block-based programming to children aged 7 to 14, in a Scratch-like environment.</p>
+      </article>
+      <article class="entry">
+        <h3>Mentor, Equilobe Software</h3>
+        <p class="meta">2020 – 2022</p>
+        <p class="body">Pair programming, code reviews, and technical support for new team members and interns.</p>
+      </article>
+      <article class="entry">
+        <h3>Volunteer, UEFA EURO 2020</h3>
+        <p class="meta">May – Jul 2021</p>
+        <p class="body">Welcomed and guided spectators at the four matches played at Bucharest's National Arena.</p>
+      </article>
+      <article class="entry">
+        <h3>Cloud Computing with Azure, University of Bucharest</h3>
+        <p class="meta">Current</p>
+        <p class="body">Labs on building and running applications on Azure.</p>
+      </article>
+    </div>
+  </div>
+</main>
+
+<footer class="bottom">
+  <div class="bottom-inner">
+    <h2>Bottom of the stack</h2>
+    <p class="thesis">This is where I work today. Thanks for scrolling all the way down.</p>
+    <ul class="actions">
+      <li><a href="#">LinkedIn</a></li>
+      <li><a href="#">GitHub</a></li>
+    </ul>
+    <div class="colophon">
+      <p>Built with GitHub Copilot in VS Code and hosted on Azure Static Web Apps. Deployed from commit 3f2a9c1 on 8 December 2026. <a href="#">How this site is built</a></p>
+      <p>Anonymous page views are counted with Azure Application Insights, without cookies.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  const select = (tab) => tabs.forEach((t) => {
+    const on = t === tab;
+    t.setAttribute('aria-selected', String(on));
+    t.tabIndex = on ? 0 : -1;
+    document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+  });
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => select(t));
+    t.addEventListener('keydown', (e) => {
+      const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (step) { const next = tabs[(i + step + tabs.length) % tabs.length]; select(next); next.focus(); }
+    });
+  });
+
+  const root = document.documentElement;
+  const toggle = document.querySelector('.theme-toggle');
+  const sync = () => toggle.setAttribute('aria-pressed', String(root.dataset.theme === 'dark'));
+  sync();
+  toggle.addEventListener('click', () => {
+    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    sync();
+  });
+</script>
+</body>
+</html>

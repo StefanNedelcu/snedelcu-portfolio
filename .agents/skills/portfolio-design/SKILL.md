@@ -1,0 +1,168 @@
+---
+name: portfolio-design
+description: Project design rules for this portfolio site (the "Down the stack" direction). Use for any UI, styling, copy, motion, theming, or Romanian translation work in this repository, including colours, typography, layout, the scroll story, tabs, and dark mode.
+---
+
+# Portfolio design: "Down the stack"
+
+These rules are specific to this repository and take precedence over general design
+guidance, including the frontend-design skill. The approved visual reference is
+[references/sketch-a.html](references/sketch-a.html); open it in a browser and scroll.
+Screenshots: [light](references/sketch-a-light.png), [dark](references/sketch-a-dark.png).
+When this file and the sketch disagree, this file wins. The sketch loads Mona Sans from
+Google Fonts for convenience; the site self-hosts it.
+
+## Concept
+
+The Work tab reads as a descent through layers of abstraction, oldest first:
+
+| Layer | Years | Role |
+| --- | --- | --- |
+| Browser | 2020–2022 | Equilobe Software, intern then junior software engineer |
+| Full stack | 2022–2023 | NICE Systems, Alkmaar |
+| Services | 2023–2025 | Equilobe Software, core banking |
+| Platform | 2025–now | Microsoft, Azure Storage API |
+
+Each layer is darker than the one above it, and its heading is narrower. Education and
+Teaching and volunteering are separate tabs. The page ends in the footer, "Bottom of the
+stack".
+
+## Colour tokens
+
+Define these as CSS custom properties and expose them to Tailwind through `@theme`. Do not
+hard-code hex values in components.
+
+| Token | Light | Dark | Use |
+| --- | --- | --- | --- |
+| `surface` | `#EEF2F6` | `#111C28` | Page background |
+| `ink` | `#16222F` | `#E6EEF6` | Text, borders, selected tab |
+| `ink-soft` | `#4B5B6C` | `#A9BCD0` | Secondary text |
+| `l1` | `#E2E9F0` | `#2A3C52` | Browser layer |
+| `l2` | `#A9BCCF` | `#213248` | Full stack layer |
+| `l3` | `#42648A` | `#19283D` | Services layer |
+| `l4` | `#1B3654` | `#101D30` | Platform layer |
+| `deep` | `#0E2138` | `#070F1A` | Footer |
+| `on-dark` | `#EAF1F7` | `#EAF1F7` | Text on dark backgrounds |
+| `on-dark-soft` | `#B9CADB` | `#B9CADB` | Secondary text in the footer |
+| `marker` | `#F2A93B` | `#F2A93B` | Current layer, current language, scroll progress, inner ring of the keyboard focus indicator. Nothing else. |
+
+Text pairs per layer. Each pair reaches WCAG AA (4.5:1 or more):
+
+| Layer | Light theme: text, secondary | Dark theme: text, secondary |
+| --- | --- | --- |
+| `l1` | `ink`, `ink-soft` | `ink`, `ink-soft` |
+| `l2` | `ink`, `#33475B` | `ink`, `ink-soft` |
+| `l3` | `on-dark`, `#D6E1EC` | `ink`, `ink-soft` |
+| `l4` | `on-dark`, `on-dark-soft` | `ink`, `ink-soft` |
+| `deep` | `on-dark`, `on-dark-soft` | `on-dark`, `on-dark-soft` |
+
+Check any new pair before using it: 4.5:1 for text, 3:1 for large text and UI parts.
+
+## Themes
+
+- Put `data-theme="light"` or `data-theme="dark"` on `<html>`. Set it in an inline script
+  in `<head>` before first paint, from the stored choice or `prefers-color-scheme`.
+- The toggle is a `<button>` with `aria-pressed`, labelled "Dark mode". Store the choice in
+  `localStorage`. Until the visitor chooses, follow changes to the system setting.
+- Bind Tailwind's `dark` variant to the attribute:
+  `@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));`
+
+## Typography
+
+- One family: Mona Sans, variable (weight 200–900, width 75–125%), self-hosted with
+  `@fontsource-variable/mona-sans`. No second family and no monospace.
+- Body: 1.125rem, line height 1.6, text column about 38rem (under 80 characters).
+- Hero name: `clamp(3.25rem, 7.2vw, 6rem)`, weight 800, width 125%, letter spacing
+  -0.015em. When it wraps to two lines, line height must be at least 1.15, so the comma
+  of "Ș" never touches the "N" below it.
+- Layer headings: `clamp(3rem, 7vw, 5.75rem)`, weight 800, line height 1. Width narrows
+  with depth: Browser 125%, Full stack 108%, Services 92%, Platform 75%. The footer
+  heading uses 75%.
+- Thesis line under a layer heading: 1.4rem, line height 1.45.
+- Entry title: 1.45rem, weight 700. Dates, places, and tools: 1rem in the secondary colour.
+- Do not enable `tabular-nums`: Mona Sans tabular digits look like monospace.
+
+## Layout
+
+- Left-aligned everywhere. Content width up to 80rem, side padding 2rem (1.25rem below a
+  40rem viewport).
+- Hero, top to bottom: language switch and theme toggle (top right), portrait (5.5rem
+  circle), name, role, two-sentence story, LinkedIn and GitHub links, the "Built with
+  GitHub Copilot, hosted on Azure." note with the link "How this site is built". The
+  cross-section sits to the right on desktop and below on mobile.
+- Cross-section: the four layers as stacked bands, each a link to its section. Band height
+  is `calc(2rem + years * 1.25rem)`.
+- Tabs directly under the hero: Work, Education, Teaching and volunteering. Use Angular
+  Aria tabs. All three panels must be in the prerendered HTML; do not lazy-render panel
+  content.
+- Work tab on desktop (64rem and wider): a sticky layer gauge, 11rem wide, on the left;
+  layer content starts after it. Below 64rem the gauge is hidden.
+- Radii: 0.375rem for buttons and tabs, 0.5rem for the cross-section and gauge, 50% for
+  the portrait. No other radii, no shadows, no gradients, no blur.
+
+## Motion
+
+- One scroll-driven animation: a 4px amber bar at the top of the viewport fills with page
+  scroll. Build it in CSS with `animation-timeline: scroll(root)` inside
+  `@media (prefers-reduced-motion: no-preference)` and
+  `@supports (animation-timeline: scroll())`. It is decorative: `aria-hidden="true"` and no
+  JavaScript fallback.
+- Declare `animation-timeline` after the `animation` shorthand, and give the animation a
+  non-zero duration such as `1ms`; Firefox requires it.
+- The layer gauge is a scrollspy, not an animation: it marks the layer that crosses the
+  middle of the viewport. Build it with the Modern Web Guidance `scrollspy` guide:
+  `scroll-target-group: auto` and `:target-current` where supported, an
+  IntersectionObserver fallback (`rootMargin: '-50% 0px -50% 0px'`) elsewhere, and
+  `aria-current="true"` on the current link. It stays on with reduced motion, because it
+  changes state, not position. The reference sketch uses view timelines for the gauge;
+  follow this rule instead.
+- Tab changes may use a short View Transition cross-fade (150–200ms).
+- Do not add fade-in or slide-up entrances, card hover effects, parallax, or scroll event
+  listeners.
+- With `prefers-reduced-motion: reduce`: no progress bar, no View Transitions, and
+  `scroll-behavior: auto`.
+
+## Copy
+
+- First person, plain words, active voice, sentence case. Oldest first in every tab.
+- This is not a job-search page. Do not write "hire me", "open to work", "get in touch",
+  or similar. Contact is LinkedIn and GitHub only. Never publish an email address, phone
+  number, or street address, including in metadata and structured data.
+- Dates: "Jul 2020 – Jul 2022" for months (spaced en dash), "2020–2022" for years
+  (unspaced en dash), "now" for the current role.
+- Company and product names as text only; no Microsoft, Azure, or GitHub logos.
+- Avoid: all-caps labels, small labels above headings, middle-dot separators, arrows in
+  link or button text, numbered markers, skill bars, badge walls, counters, and emoji.
+
+## Romanian
+
+- Use comma-below letters: ș (U+0219), ț (U+021B), Ș (U+0218), Ț (U+021A). Never the
+  cedilla forms ş, ţ, Ş, Ţ.
+- Keep the same voice: first person and plain. Translate meaning, not word order.
+- Layer names: Browser, Full stack, Servicii, Platformă. "Browser" and "full stack" are
+  used as they are in Romanian.
+- Dates: lowercase full month names, "septembrie 2023 – martie 2025" (spaced en dash);
+  years as "2023–2025"; "prezent" for the current role ("2025–prezent").
+- Ștefan approves all Romanian copy before it ships.
+- The Romanian build has `lang="ro"`. The language switch shows "English" and "Română";
+  the current language has `aria-current="true"` and the amber underline.
+- Keep the latin-ext subset of Mona Sans; it contains the Romanian letters.
+
+## Accessibility
+
+- Visible focus on every interactive element, as a two-tone ring that works on every
+  layer: `box-shadow: 0 0 0 2px var(--marker); outline: 2px solid var(--ink);
+  outline-offset: 2px;`. Amber alone has only 1.8:1 contrast on the light surface.
+- The current tab, layer, and language are also shown by weight and the `ink` colour, not
+  by amber alone.
+- The cross-section is a list of links. The gauge is a `nav` labelled "Layers".
+- Layer sections have `tabindex="-1"`, so focus moves to the section when a gauge or
+  cross-section link is followed.
+- Every image has meaningful alternative text; the portrait's describes the person.
+
+## Before finishing UI work
+
+- Screenshots at 1440px and 390px wide, in light and dark themes, with and without
+  reduced motion.
+- The Romanian page renders the comma-below letters.
+- axe reports no violations.

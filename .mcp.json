@@ -1,0 +1,50 @@
+{
+	"mcpServers": {
+		"figma": {
+			"type": "http",
+			"url": "https://mcp.figma.com/mcp",
+			"tools": [
+				"*"
+			]
+		},
+		"angular-cli": {
+			"type": "stdio",
+			"command": "npx",
+			"args": [
+				"-y",
+				"@angular/cli",
+				"mcp"
+			],
+			"tools": [
+				"list_projects",
+				"get_best_practices",
+				"search_documentation",
+				"devserver_start",
+				"devserver_stop",
+				"devserver_wait_for_build",
+				"run_target"
+			]
+		},
+		"microsoft-learn": {
+			"type": "http",
+			"url": "https://learn.microsoft.com/api/mcp",
+			"tools": [
+				"*"
+			]
+		},
+		"chrome-devtools": {
+			"type": "stdio",
+			"command": "npx",
+			"args": [
+				"-y",
+				"chrome-devtools-mcp@1.15.0",
+				"--isolated",
+				"--no-usage-statistics",
+				"--no-performance-crux"
+			],
+			"tools": [
+				"*"
+			]
+		}
+	}
+}
