@@ -1,0 +1,71 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/mona-sans/wdth.css';
+
+/*
+  Design tokens from the portfolio-design skill. Every colour uses light-dark(), so it follows
+  the page's color-scheme. Tailwind's default palette and fonts are removed: only these exist.
+*/
+@theme {
+  --color-*: initial;
+  --color-surface: light-dark(#eef2f6, #111c28);
+  --color-ink: light-dark(#16222f, #e6eef6);
+  --color-ink-soft: light-dark(#4b5b6c, #a9bcd0);
+  --color-l1: light-dark(#e2e9f0, #2a3c52);
+  --color-l2: light-dark(#a9bccf, #213248);
+  --color-l3: light-dark(#42648a, #19283d);
+  --color-l4: light-dark(#1b3654, #101d30);
+  --color-deep: light-dark(#0e2138, #070f1a);
+  --color-on-dark: #eaf1f7;
+  --color-on-dark-soft: #b9cadb;
+  --color-marker: #f2a93b;
+
+  --font-*: initial;
+  --font-sans: 'Mona Sans Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --text-hero: clamp(3.25rem, 1.5rem + 5vw, 6rem);
+  --text-hero--line-height: 1.18;
+  --text-hero--letter-spacing: -0.015em;
+  --text-hero--font-weight: 800;
+  --text-role: 1.4rem;
+  --text-role--line-height: 1.35;
+  --text-role--font-weight: 650;
+
+  --container-page: 80rem;
+  --container-measure: 38rem;
+}
+
+@layer base {
+  :root {
+    color-scheme: light dark;
+    /* Mona Sans x-height (0.517 em), so fallback fonts take the same space while it loads. */
+    font-size-adjust: 0.517;
+  }
+
+  body {
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 1.125rem;
+    line-height: 1.6;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  a {
+    text-underline-offset: 0.2em;
+  }
+
+  :focus-visible {
+    box-shadow: 0 0 0 2px var(--color-marker);
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+}
