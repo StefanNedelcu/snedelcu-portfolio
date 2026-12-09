@@ -24,6 +24,11 @@ npm test -- --watch=false    # unit tests with Vitest
 npm run build                # static site in web/dist/portfolio/browser
 ```
 
+[web/package.json](web/package.json) pins the Vite version that Vitest uses to 8.3.8, the
+version Angular's build uses. Newer Vite releases bring an unsigned Rolldown binary that Windows
+Smart App Control blocks until the file gains reputation. Remove the override when Angular
+moves to a newer Vite.
+
 ## Azure resources
 
 [infra/main.bicep](infra/main.bicep) creates the resource group `rg-snedelcu-portfolio`
