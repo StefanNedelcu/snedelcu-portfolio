@@ -3,3 +3,4 @@
 /.angular
 /test-results
 /playwright-report
+/lighthouse-reports

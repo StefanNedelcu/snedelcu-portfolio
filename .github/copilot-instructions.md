@@ -24,6 +24,7 @@ Commands, run from `web/`:
 | `npm test -- --watch=false` | Unit tests with Vitest, once |
 | `npm run build` | Prerendered static site in `web/dist/portfolio/browser`: English at `/`, Romanian at `/ro/` |
 | `npm run e2e` | Browser and accessibility tests (Playwright and axe) against the build |
+| `npm run lighthouse` | Lighthouse scores against the build, three runs per page |
 
 ## Installed skills
 

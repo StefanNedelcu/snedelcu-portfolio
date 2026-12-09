@@ -48,6 +48,16 @@ export function formatYears(period: Period, now: string): string {
   return from === to ? `${from}` : `${from}–${to}`;
 }
 
+/** A day stored as `YYYY-MM-DD`: "Dec 9, 2026" in English, "9 decembrie 2026" in Romanian. */
+export function formatDay(day: string, dates: Cv['dates']): string {
+  return new Intl.DateTimeFormat(dates.locale, {
+    day: 'numeric',
+    month: dates.month,
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(`${day}T00:00:00Z`));
+}
+
 /** The period covered by a list of entries, from the earliest start to the latest end. */
 export function spanOf(entries: readonly Entry[]): Period {
   const from = entries.map((entry) => entry.period.from).sort()[0];

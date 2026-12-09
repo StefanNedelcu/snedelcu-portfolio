@@ -1,4 +1,5 @@
 import { ApplicationRef, Component, inject } from '@angular/core';
+import { buildDay } from './build-info';
 import { CareerTabState } from './cv/career-tab-state';
 import { CV } from './cv/cv';
 import { lengthInYears, spanOf } from './cv/period';
@@ -95,7 +96,7 @@ export class Hero {
       name: layer.name,
       period,
       current: !period.to,
-      years: lengthInYears(period, new Date()),
+      years: lengthInYears(period, buildDay()),
       ...layerStyles[layer.id],
     };
   });

@@ -1,8 +1,9 @@
-import { Component, inject } from '@angular/core';
+import { afterNextRender, Component, DOCUMENT, inject } from '@angular/core';
 import { Meta } from '@angular/platform-browser';
 import { CareerTabs } from './career-tabs';
 import { CV } from './cv/cv';
 import { Hero } from './hero';
+import { countPageView } from './page-views';
 import { SiteFooter } from './site-footer';
 
 @Component({
@@ -14,12 +15,22 @@ import { SiteFooter } from './site-footer';
     <main>
       <app-career-tabs />
     </main>
-    <app-site-footer />
+    <!-- Static: it stays as prerendered, and its code is never loaded in the browser. -->
+    @defer (on immediate; hydrate never) {
+      <app-site-footer />
+    }
   `,
 })
 export class App {
   constructor() {
     // Written into each language's prerendered page.
     inject(Meta).updateTag({ name: 'description', content: inject(CV).description });
+
+    const window = inject(DOCUMENT).defaultView;
+    afterNextRender(() => {
+      if (window) {
+        countPageView(window);
+      }
+    });
   }
 }

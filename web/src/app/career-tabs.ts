@@ -85,7 +85,10 @@ function scrollIntoRow(row: HTMLElement, tab: HTMLElement): void {
           [attr.hidden]="hiddenUnless('work')"
           [attr.tabindex]="tabIndexFor('work')"
         >
-          <app-layer-gauge />
+          <!-- Desktop only: on phones the gauge is hidden, never enters the viewport, and never starts. -->
+          @defer (on immediate; hydrate on viewport) {
+            <app-layer-gauge />
+          }
           @for (layer of layers; track layer.id) {
             <section
               class="pt-28 pb-30 max-sm:pt-18 max-sm:pb-20"
@@ -95,18 +98,21 @@ function scrollIntoRow(row: HTMLElement, tab: HTMLElement): void {
               [attr.aria-labelledby]="layer.id + '-heading'"
               [style.--soft]="layer.soft"
             >
-              <div class="mx-auto max-w-page px-8 max-sm:px-5">
-                <h2 class="text-layer" [class]="layer.stretch" [id]="layer.id + '-heading'">
-                  {{ layer.name }}
-                </h2>
-                <p class="mt-3 text-[1.05rem] font-semibold text-[color:var(--soft)]">
-                  {{ layer.period | period: 'years' }}, {{ layer.place }}
-                </p>
-                <p class="mt-6 max-w-measure text-thesis max-sm:text-[1.25rem]">
-                  {{ layer.thesis }}
-                </p>
-                <app-entry-list class="mt-12 block" [entries]="layer.entries" [level]="3" />
-              </div>
+              <!-- Static text: it stays as prerendered, so the browser skips it at start-up. -->
+              @defer (on immediate; hydrate never) {
+                <div class="mx-auto max-w-page px-8 max-sm:px-5">
+                  <h2 class="text-layer" [class]="layer.stretch" [id]="layer.id + '-heading'">
+                    {{ layer.name }}
+                  </h2>
+                  <p class="mt-3 text-[1.05rem] font-semibold text-[color:var(--soft)]">
+                    {{ layer.period | period: 'years' }}, {{ layer.place }}
+                  </p>
+                  <p class="mt-6 max-w-measure text-thesis max-sm:text-[1.25rem]">
+                    {{ layer.thesis }}
+                  </p>
+                  <app-entry-list class="mt-12 block" [entries]="layer.entries" [level]="3" />
+                </div>
+              }
             </section>
           }
         </div>
@@ -119,12 +125,16 @@ function scrollIntoRow(row: HTMLElement, tab: HTMLElement): void {
             [attr.hidden]="hiddenUnless(panel.id)"
             [attr.tabindex]="tabIndexFor(panel.id)"
           >
-            <div class="mx-auto max-w-page px-8 pt-20 pb-28 max-sm:px-5 max-sm:pt-14 max-sm:pb-20">
-              <p class="max-w-measure text-thesis max-sm:text-[1.25rem]">
-                {{ panel.content.thesis }}
-              </p>
-              <app-entry-list class="mt-12 block" [entries]="panel.content.entries" [level]="2" />
-            </div>
+            @defer (on immediate; hydrate never) {
+              <div
+                class="mx-auto max-w-page px-8 pt-20 pb-28 max-sm:px-5 max-sm:pt-14 max-sm:pb-20"
+              >
+                <p class="max-w-measure text-thesis max-sm:text-[1.25rem]">
+                  {{ panel.content.thesis }}
+                </p>
+                <app-entry-list class="mt-12 block" [entries]="panel.content.entries" [level]="2" />
+              </div>
+            }
           </div>
         }
       </div>

@@ -136,5 +136,10 @@ export const cvEn: Cv = {
   footer: {
     heading: 'Bottom of the stack',
     thesis: 'This is where I work today. Thanks for scrolling all the way down.',
+    colophon: {
+      version: 'Version',
+      privacy:
+        'Visits are counted anonymously: each page sends only its address and the site that linked to it, with no cookies and nothing stored in your browser. Azure uses your IP address only to find your country and city, then discards it. Nothing is sent if your browser asks for Global Privacy Control.',
+    },
   },
 };

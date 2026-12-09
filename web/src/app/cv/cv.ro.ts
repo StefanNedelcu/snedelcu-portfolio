@@ -138,5 +138,10 @@ export const cvRo: Cv = {
   footer: {
     heading: 'La baza stack-ului',
     thesis: 'Aici lucrez astăzi. Mulțumesc că ai ajuns până aici.',
+    colophon: {
+      version: 'Versiunea',
+      privacy:
+        'Vizitele sunt numărate anonim: fiecare pagină trimite doar adresa ei și site-ul de unde ai venit, fără cookie-uri și fără să salveze ceva în browserul tău. Azure folosește adresa ta IP doar ca să afle țara și orașul, apoi o șterge. Nu se trimite nimic dacă browserul tău cere Global Privacy Control.',
+    },
   },
 };
