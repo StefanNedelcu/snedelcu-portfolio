@@ -51,7 +51,8 @@ request:
 
 - The build job installs dependencies, runs the unit tests, and builds the site. It has no
   access to secrets.
-- Pushes to `main` deploy to production.
+- `main` accepts changes only through pull requests, and only after the Build and test
+  check passes. Merging deploys to production.
 - Each pull request gets a preview address, posted as a comment on the pull request. The
   preview is removed when the pull request closes.
 
