@@ -172,3 +172,107 @@
     outline: none;
   }
 }
+
+/*
+  Edge fades of the tab row, from the Modern Web Guidance tabs guide. The sizes are registered so
+  that they interpolate; unregistered custom properties would jump.
+*/
+@property --fade-start {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --fade-end {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes reveal-fade-start {
+  to {
+    --fade-start: var(--fade-size);
+  }
+}
+
+@keyframes hide-fade-end {
+  from {
+    --fade-end: var(--fade-size);
+  }
+}
+
+@keyframes grow-progress {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@layer components {
+  /*
+    The tabs scroll sideways when they do not fit. An edge with more tabs beyond it fades out,
+    driven by the row's own scroll position, or by the more-start and more-end classes that
+    CareerTabs sets where scroll-driven animations are missing.
+  */
+  .tab-row {
+    --fade-size: 3rem;
+    scroll-padding-inline: var(--fade-size);
+    mask:
+      linear-gradient(black, black) no-clip subtract,
+      linear-gradient(to right, black, transparent) 0 0 / var(--fade-start) 100% no-repeat no-clip,
+      linear-gradient(to right, transparent, black) 100% 0 / var(--fade-end) 100% no-repeat no-clip;
+    transition:
+      --fade-start 0.2s,
+      --fade-end 0.2s;
+
+    &.more-start {
+      --fade-start: var(--fade-size);
+    }
+
+    &.more-end {
+      --fade-end: var(--fade-size);
+    }
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .tab-row {
+      animation:
+        reveal-fade-start 1ms linear both,
+        hide-fade-end 1ms linear both;
+      animation-timeline: scroll(self inline);
+      animation-range:
+        0 var(--fade-size),
+        calc(100% - var(--fade-size)) 100%;
+    }
+  }
+
+  /*
+    The amber bar at the top of the viewport fills with page scroll. It is decorative, so browsers
+    without scroll-driven animations get no bar and no fallback. Firefox needs a non-zero duration,
+    and animation-timeline must come after the animation shorthand, which resets it.
+  */
+  @media screen and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      .scroll-progress {
+        position: fixed;
+        inset: 0 0 auto;
+        z-index: 20;
+        block-size: 4px;
+        background-color: var(--color-marker);
+        transform-origin: 0 50%;
+        animation: grow-progress 1ms linear both;
+        animation-timeline: scroll(root);
+      }
+    }
+  }
+}
+
+/* The tab cross-fade in CareerTabs, which runs only when motion is allowed. */
+::view-transition-group(root),
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
+}

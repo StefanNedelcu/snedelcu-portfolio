@@ -51,6 +51,8 @@ export interface Cv {
   /** Visually hidden names of the theme slider: the theme it switches to. */
   themeButton: { toDark: string; toLight: string };
   crossSectionCaption: string;
+  /** Accessible name of the Work tab's layer navigation. */
+  gaugeLabel: string;
   tabs: { label: string; work: string; education: string; teaching: string };
   layers: Layer[];
   education: TabContent;

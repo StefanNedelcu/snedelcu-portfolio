@@ -1,4 +1,17 @@
-import { Component, DOCUMENT, inject, PLATFORM_ID } from '@angular/core';
+import {
+  afterNextRender,
+  afterRenderEffect,
+  ApplicationRef,
+  Component,
+  DestroyRef,
+  DOCUMENT,
+  effect,
+  ElementRef,
+  inject,
+  PLATFORM_ID,
+  untracked,
+  viewChild,
+} from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { Tab, TabList, Tabs } from '@angular/aria/tabs';
 import { CareerTabState } from './cv/career-tab-state';
@@ -6,12 +19,27 @@ import { CV, TabId } from './cv/cv';
 import { spanOf } from './cv/period';
 import { PeriodPipe } from './cv/period-pipe';
 import { EntryList } from './entry-list';
+import { LayerGauge } from './layer-gauge';
 import { layerStyles } from './layer-styles';
 
 const tabIds: readonly TabId[] = ['work', 'education', 'teaching'];
 
 function isTabId(value: string): value is TabId {
   return (tabIds as readonly string[]).includes(value);
+}
+
+/** Scrolls the tab row, never the page, so that `tab` is clear of the row's edge fades. */
+function scrollIntoRow(row: HTMLElement, tab: HTMLElement): void {
+  const style = getComputedStyle(row);
+  const box = row.getBoundingClientRect();
+  const start = box.left + (parseFloat(style.scrollPaddingInlineStart) || 0);
+  const end = box.right - (parseFloat(style.scrollPaddingInlineEnd) || 0);
+  const { left, right } = tab.getBoundingClientRect();
+  if (left < start) {
+    row.scrollLeft -= start - left;
+  } else if (right > end) {
+    row.scrollLeft += right - end;
+  }
 }
 
 /**
@@ -22,37 +50,42 @@ function isTabId(value: string): value is TabId {
  */
 @Component({
   selector: 'app-career-tabs',
-  imports: [EntryList, PeriodPipe, Tab, TabList, Tabs],
+  imports: [EntryList, LayerGauge, PeriodPipe, Tab, TabList, Tabs],
   template: `
     <div ngTabs>
       <div class="mx-auto max-w-page px-8 max-sm:px-5">
-        <div
-          ngTabList
-          class="flex gap-1 overflow-x-auto border-b-2 border-ink [scrollbar-width:none]"
-          [attr.aria-label]="cv.tabs.label"
-          [(selectedTab)]="selected"
-        >
-          @for (tab of tabs; track tab.id) {
-            <button
-              ngTab
-              class="flex-none rounded-t-md px-[1.3rem] py-[0.7rem] text-[1.05rem] font-[650] whitespace-nowrap text-ink-soft aria-selected:bg-ink aria-selected:text-surface max-sm:px-[0.9rem] max-sm:py-[0.65rem]"
-              [id]="'tab-' + tab.id"
-              [value]="tab.id"
-            >
-              {{ tab.label }}
-            </button>
-          }
+        <div class="border-b-2 border-ink">
+          <div
+            #tabRow
+            ngTabList
+            class="tab-row flex gap-1 overflow-x-auto [scrollbar-width:none]"
+            [attr.aria-label]="cv.tabs.label"
+            [(selectedTab)]="selected"
+          >
+            @for (tab of tabs; track tab.id) {
+              <button
+                ngTab
+                class="flex-none rounded-t-md px-[1.3rem] py-[0.7rem] text-[1.05rem] font-[650] whitespace-nowrap text-ink-soft aria-selected:bg-ink aria-selected:text-surface max-sm:px-[0.9rem] max-sm:py-[0.65rem]"
+                [id]="'tab-' + tab.id"
+                [value]="tab.id"
+              >
+                {{ tab.label }}
+              </button>
+            }
+          </div>
         </div>
       </div>
 
       <div (beforematch)="reveal($event)">
         <div
           id="work"
+          class="relative"
           role="tabpanel"
           aria-labelledby="tab-work"
           [attr.hidden]="hiddenUnless('work')"
           [attr.tabindex]="tabIndexFor('work')"
         >
+          <app-layer-gauge />
           @for (layer of layers; track layer.id) {
             <section
               class="pt-28 pb-30 max-sm:pt-18 max-sm:pb-20"
@@ -62,7 +95,7 @@ function isTabId(value: string): value is TabId {
               [attr.aria-labelledby]="layer.id + '-heading'"
               [style.--soft]="layer.soft"
             >
-              <div class="mx-auto max-w-page px-8 max-sm:px-5">
+              <div class="mx-auto max-w-page px-8 max-sm:px-5 lg:pl-[18rem]">
                 <h2 class="text-layer" [class]="layer.stretch" [id]="layer.id + '-heading'">
                   {{ layer.name }}
                 </h2>
@@ -98,6 +131,12 @@ function isTabId(value: string): value is TabId {
     </div>
   `,
   styles: `
+    /* The tab row scrolls, so it clips a focus ring drawn outside a tab. Draw it inside instead. */
+    [role='tab']:focus-visible {
+      outline-offset: -2px;
+      box-shadow: inset 0 0 0 4px var(--color-marker);
+    }
+
     /* Forced colours remove the selected tab's fill, so mark it with a border instead. */
     @media (forced-colors: active) {
       [role='tab'][aria-selected='true'] {
@@ -115,7 +154,13 @@ function isTabId(value: string): value is TabId {
 })
 export class CareerTabs {
   protected readonly cv = inject(CV);
-  protected readonly selected = inject(CareerTabState).selected;
+  private readonly state = inject(CareerTabState);
+  protected readonly selected = this.state.selected;
+  private readonly shown = this.state.shown;
+  private readonly document = inject(DOCUMENT);
+  private readonly appRef = inject(ApplicationRef);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly tabRow = viewChild.required<ElementRef<HTMLElement>>('tabRow');
 
   protected readonly tabs = tabIds.map((id) => ({ id, label: this.cv.tabs[id] }));
   protected readonly layers = this.cv.layers.map((layer) => ({
@@ -130,26 +175,86 @@ export class CareerTabs {
 
   constructor() {
     if (isPlatformBrowser(inject(PLATFORM_ID))) {
-      const id = inject(DOCUMENT).location.hash.slice(1);
+      const id = this.document.location.hash.slice(1);
       if (isTabId(id)) {
-        this.selected.set(id);
+        this.state.showNow(id);
       }
     }
+
+    // A tab chosen in the tab list: show its panel, through a cross-fade when motion is allowed.
+    effect(() => {
+      const next = this.selected();
+      if (next !== untracked(this.shown)) {
+        untracked(() => this.crossFadeTo(next));
+      }
+    });
+
+    afterRenderEffect(() => {
+      const row = this.tabRow().nativeElement;
+      const tab = row.querySelector<HTMLElement>(`#tab-${this.selected()}`);
+      if (tab) {
+        scrollIntoRow(row, tab);
+      }
+    });
+
+    afterNextRender(() => {
+      if (!CSS.supports('animation-timeline', 'scroll()')) {
+        this.markRowEdges(this.tabRow().nativeElement);
+      }
+    });
   }
 
   protected hiddenUnless(id: TabId): 'until-found' | null {
-    return this.selected() === id ? null : 'until-found';
+    return this.shown() === id ? null : 'until-found';
   }
 
   protected tabIndexFor(id: TabId): 0 | null {
-    return this.selected() === id ? 0 : null;
+    return this.shown() === id ? 0 : null;
   }
 
   /** Find-in-page or a link revealed a hidden panel: select its tab. */
   protected reveal(event: Event): void {
     const id = (event.target as HTMLElement).id;
     if (isTabId(id)) {
-      this.selected.set(id);
+      this.state.showNow(id);
     }
+  }
+
+  /** A short root cross-fade (Modern Web Guidance `same-document-transitions` guide). */
+  private crossFadeTo(next: TabId): void {
+    const animate =
+      typeof this.document.startViewTransition === 'function' &&
+      !this.document.defaultView?.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!animate) {
+      this.shown.set(next);
+      return;
+    }
+    this.document.startViewTransition(() => {
+      this.shown.set(next);
+      this.appRef.tick();
+    });
+  }
+
+  /**
+   * Where scroll-driven animations are missing, the row's edge fades follow the `more-start` and
+   * `more-end` classes instead (Modern Web Guidance `scrollability-affordance-hints` guide).
+   */
+  private markRowEdges(row: HTMLElement): void {
+    const [first, last] = [row.firstElementChild, row.lastElementChild];
+    if (!first || !last) {
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const { target, intersectionRatio } of entries) {
+          row.classList.toggle(target === first ? 'more-start' : 'more-end', intersectionRatio < 1);
+        }
+      },
+      // Without the margin, sub-pixel widths can leave an edge tab just short of fully visible.
+      { root: row, threshold: 1, rootMargin: '1px' },
+    );
+    observer.observe(first);
+    observer.observe(last);
+    this.destroyRef.onDestroy(() => observer.disconnect());
   }
 }

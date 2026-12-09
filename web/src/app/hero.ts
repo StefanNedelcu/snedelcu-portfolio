@@ -101,8 +101,8 @@ export class Hero {
    * link, so the target is visible in every browser, including those without hidden="until-found".
    */
   protected showWork(): void {
-    if (this.tabs.selected() !== 'work') {
-      this.tabs.selected.set('work');
+    if (this.tabs.shown() !== 'work') {
+      this.tabs.showNow('work');
       this.appRef.tick();
     }
   }
