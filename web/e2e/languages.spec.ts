@@ -2,7 +2,10 @@ import { expect, test, type Page } from '@playwright/test';
 
 const site = 'https://black-ocean-0bdd15410.8.azurestaticapps.net';
 
-/** The selected tab, and the panels that are on screen. */
+/**
+ * The selected tab, and the panels that are on screen. After a click on the language link, poll
+ * it with `expect.poll`: the address changes before the new page has loaded.
+ */
 function shownTab(page: Page) {
   return page.evaluate(() => ({
     tab: document.querySelector('[role="tab"][aria-selected="true"]')?.id,
@@ -37,7 +40,7 @@ test('switching language from the Work tab opens the other page at the top', asy
   await page.getByRole('link', { name: 'RO, Română', exact: true }).click();
 
   await expect(page).toHaveURL('/ro/');
-  expect(await shownTab(page)).toEqual({ tab: 'tab-work', panels: ['work'] });
+  await expect.poll(() => shownTab(page)).toEqual({ tab: 'tab-work', panels: ['work'] });
 });
 
 for (const tab of ['education', 'teaching']) {
@@ -50,14 +53,14 @@ for (const tab of ['education', 'teaching']) {
     await toRomanian.click();
 
     await expect(page).toHaveURL(`/ro/#${tab}`);
-    expect(await shownTab(page)).toEqual({ tab: `tab-${tab}`, panels: [tab] });
+    await expect.poll(() => shownTab(page)).toEqual({ tab: `tab-${tab}`, panels: [tab] });
 
     const toEnglish = page.getByRole('link', { name: 'EN, English', exact: true });
     await expect(toEnglish).toHaveAttribute('href', `/#${tab}`);
     await toEnglish.click();
 
     await expect(page).toHaveURL(`/#${tab}`);
-    expect(await shownTab(page)).toEqual({ tab: `tab-${tab}`, panels: [tab] });
+    await expect.poll(() => shownTab(page)).toEqual({ tab: `tab-${tab}`, panels: [tab] });
   });
 }
 
