@@ -1,7 +1,7 @@
 # snedelcu-portfolio
 
-The personal site of Ștefan Nedelcu: a CV told as a scroll story. It is built with Angular
-and Tailwind CSS using GitHub Copilot, and hosted on Azure Static Web Apps.
+The personal site of Ștefan Nedelcu, in English and Romanian: a CV told as a scroll story. It is
+built with Angular and Tailwind CSS using GitHub Copilot, and hosted on Azure Static Web Apps.
 
 ## Repository layout
 
@@ -20,9 +20,15 @@ Requires Node.js 26 LTS.
 cd web
 npm ci
 npm start                    # dev server at http://localhost:4200
+npm run start:ro             # the same, with the Romanian page
 npm test -- --watch=false    # unit tests with Vitest
 npm run build                # static site in web/dist/portfolio/browser
+npm run e2e                  # browser and accessibility tests against the build
 ```
+
+The site is in English at `/` and in Romanian at `/ro/`. The build contains both languages; the
+dev server shows one at a time. The browser tests use Playwright and axe in the installed Google
+Chrome.
 
 [web/package.json](web/package.json) pins the Vite version that Vitest uses to 8.3.8, the
 version Angular's build uses. Newer Vite releases bring an unsigned Rolldown binary that Windows
@@ -54,8 +60,8 @@ az deployment sub create --location centralus --template-file infra/main.bicep
 [.github/workflows/deploy.yml](.github/workflows/deploy.yml) runs on every push and pull
 request:
 
-- The build job installs dependencies, runs the unit tests, and builds the site. It has no
-  access to secrets.
+- The build job installs dependencies, runs the unit tests, builds the site, and runs the
+  browser and accessibility tests against the build. It has no access to secrets.
 - `main` accepts changes only through pull requests, and only after the Build and test
   check passes. Merging deploys to production.
 - Each pull request gets a preview address, posted as a comment on the pull request. The

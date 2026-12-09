@@ -78,7 +78,8 @@ Follow the Modern Web Guidance `dark-mode` and `dark-mode-toggle` guides.
   for this site (Modern Web Guidance `icons` guide). Both names are in the markup, and CSS on
   the meta tag and the system setting in `styles.css` hides the other with `display: none` and
   sets `--knob` and `--theme-icon`. So the icon, the knob, and the name are right before
-  scripts run.
+  scripts run. The track and the knob are the `.slider` class in `styles.css`, which the
+  language slider shares.
 - The button shows the opposite of what is on screen. If the new theme matches the system
   setting, the stored choice is removed. Otherwise `light` or `dark` is stored in
   `localStorage` under `color-scheme`. Never remove a stored choice just because the system
@@ -137,8 +138,8 @@ Follow the Modern Web Guidance `dark-mode` and `dark-mode-toggle` guides.
   a layer that spans the Work panel, so it stops at the panel's end and never covers the footer.
   Only the gauge box takes pointer events, so the text beside it stays selectable. Below 64rem
   the gauge is hidden.
-- Radii: 0.375rem for buttons, tabs, and the theme slider, 0.25rem for the slider's knob,
-  0.5rem for the cross-section and gauge, 50% for the portrait. No other radii, no shadows, no
+- Radii: 0.375rem for buttons, tabs, and the sliders, 0.25rem for the sliders' knobs, 0.5rem
+  for the cross-section and gauge, 50% for the portrait. No other radii, no shadows, no
   gradients, no blur.
 
 ## Motion
@@ -172,8 +173,8 @@ Follow the Modern Web Guidance `dark-mode` and `dark-mode-toggle` guides.
 
 ## Copy
 
-- All page text and CV data are in `web/src/app/cv/cv.en.ts`, typed by `cv.ts`. Dates are
-  stored as `YYYY-MM` or `YYYY` and formatted by `cv/period.ts`.
+- All page text and CV data are in `web/src/app/cv/cv.en.ts` and `cv.ro.ts`, typed by
+  `cv.ts`. Dates are stored as `YYYY-MM` or `YYYY` and formatted by `cv/period.ts`.
 - First person, plain words, active voice, sentence case. Oldest first in every tab.
 - This is not a job-search page. Do not write "hire me", "open to work", "get in touch",
   or similar. Contact is LinkedIn and GitHub only. Never publish an email address, phone
@@ -186,25 +187,31 @@ Follow the Modern Web Guidance `dark-mode` and `dark-mode-toggle` guides.
 
 ## Languages
 
-- English is served at the home address (`/`) and Romanian under `/ro/`. With Angular's
-  built-in i18n, set `"subPath": ""` on the English source locale. Each language is its
-  own prerendered page, with `lang="en"` or `lang="ro"`.
+- English is served at the home address (`/`) and Romanian under `/ro/`. Angular's built-in
+  i18n builds both from the same code: `i18n` in `angular.json` gives English
+  `"subPath": ""` and Romanian `ro`, and production builds both. The `CV` token picks
+  `cv.en.ts` or `cv.ro.ts` by `LOCALE_ID`. Each language is its own prerendered page, with
+  `lang="en"` or `lang="ro"`. `npm run start:ro` serves the Romanian page on its own.
+- Angular copies every file into `ro/`. The build removes the copy of
+  `staticwebapp.config.json` there, because Static Web Apps needs one, at the site root.
 - The language control is a slider like the theme slider, next to it. It shows the other
-  language's code: "RO" on the English page and "EN" on the Romanian page. It is a link to
-  that page, with `lang` and `hreflang` set to its language, and its accessible name contains
-  both the code and the language name, such as "RO, Română". No flags: they stand for
+  language's code: "RO" on the English page and "EN" on the Romanian page. The knob marks the
+  page on screen: on the left on the English page, on the right on the Romanian page. It is a
+  link to the other page, with `lang` and `hreflang` set to its language, and an
+  `aria-label` with the code and the language name, such as "RO, Română". Visually hidden text
+  beside the code would add a stray space to the name in Chrome. No flags: they stand for
   countries, not languages. No `<button>`, checkbox, `aria-pressed`, or `aria-checked`.
-- Switching keeps the visitor's place. Element IDs are the same in both languages: the
-  Work layers `browser`, `full-stack`, `services`, `platform`, and the tabs `education`
-  and `teaching`. The language link carries the visitor's position as the URL hash: the
-  Education or Teaching tab, or on the Work tab the current layer, such as
-  `/ro/#services`. At the top of the page there is no hash. A page opened with one of
-  these hashes shows that tab before first paint.
+- Switching keeps the Education or Teaching tab: the link carries it as the URL hash, such as
+  `/ro/#teaching`, and the inline script after `<app-root>` in `index.html` shows that tab
+  before first paint. From the Work tab the link opens the other page at the top: it sits at
+  the top of the page, so a visitor who reaches it is there anyway. Element IDs are the same
+  in both languages, so links to a layer, such as `/ro/#services`, work on both pages.
 - No automatic redirects: not by browser language, location, or a saved choice. The
   language choice is not stored.
 - Every page lists both languages in `<head>`, with fully qualified URLs:
   `hreflang="en"` and `hreflang="x-default"` point to the English page, and
-  `hreflang="ro"` points to the Romanian page.
+  `hreflang="ro"` points to the Romanian page. The links are in `index.html`, which both
+  pages share.
 
 ## Romanian
 
@@ -215,7 +222,9 @@ Follow the Modern Web Guidance `dark-mode` and `dark-mode-toggle` guides.
   used as they are in Romanian.
 - Dates: lowercase full month names, "septembrie 2023 – martie 2025" (spaced en dash);
   years as "2023–2025"; "prezent" for the current role ("2025–prezent").
-- Ștefan approves all Romanian copy before it ships.
+- Ștefan approves all Romanian copy before it ships, and edits `cv.ro.ts` himself. His
+  wording is final: keep his English terms, such as "Software Engineer", "stakeholderi",
+  "request", and "stack" ("La baza stack-ului"), and the informal "tu".
 - Keep the latin-ext subset of Mona Sans; it contains the Romanian letters.
 
 ## Accessibility
@@ -227,8 +236,8 @@ Follow the Modern Web Guidance `dark-mode` and `dark-mode-toggle` guides.
 - Tabs draw the same two colours inside the tab, with `outline-offset: -2px` and
   `box-shadow: inset 0 0 0 4px var(--color-marker)`, because the scrolling tab row clips
   anything outside it.
-- The current tab, layer, and language are also shown by weight and the `ink` colour, not
-  by amber alone.
+- The current tab and layer are also shown by weight and the `ink` colour, not by amber
+  alone.
 - The cross-section is a list of links. The gauge is a `nav` labelled "Layers".
 - Layer sections have `tabindex="-1"`, so focus moves to the section when a gauge or
   cross-section link is followed.
@@ -241,5 +250,6 @@ Follow the Modern Web Guidance `dark-mode` and `dark-mode-toggle` guides.
 - Screenshots at 1440px and 390px wide, in light and dark themes, with and without
   reduced motion.
 - The Romanian page renders the comma-below letters.
-- Switching language from each tab, and from a Work layer, lands in the same place.
-- axe reports no violations.
+- `npm run e2e` passes after `npm run build`. It checks that switching language from each tab
+  lands on the same tab, and runs axe on both pages, in both themes, on every tab. CI runs it
+  too.
