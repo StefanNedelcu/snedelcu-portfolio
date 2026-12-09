@@ -16,7 +16,8 @@ import { CV, LayerId } from './cv/cv';
  * IntersectionObserver elsewhere.
  *
  * The host spans the Work panel, so the sticky box stops at the panel's end instead of sliding over
- * the footer. Only the box takes pointer events; the layer text beside it stays selectable.
+ * the footer. The box sits on the right, below the hero's cross-section, so the layer text keeps
+ * the page's left edge. Only the box takes pointer events; the text beside it stays selectable.
  */
 @Component({
   selector: 'app-layer-gauge',
@@ -46,6 +47,7 @@ import { CV, LayerId } from './cv/cv';
 
     ol {
       inline-size: 11rem;
+      margin-inline-start: auto;
       padding-block: 0.6rem;
       border: 2px solid var(--color-ink);
       border-radius: 0.5rem;

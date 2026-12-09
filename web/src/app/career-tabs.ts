@@ -95,7 +95,7 @@ function scrollIntoRow(row: HTMLElement, tab: HTMLElement): void {
               [attr.aria-labelledby]="layer.id + '-heading'"
               [style.--soft]="layer.soft"
             >
-              <div class="mx-auto max-w-page px-8 max-sm:px-5 lg:pl-[18rem]">
+              <div class="mx-auto max-w-page px-8 max-sm:px-5">
                 <h2 class="text-layer" [class]="layer.stretch" [id]="layer.id + '-heading'">
                   {{ layer.name }}
                 </h2>
