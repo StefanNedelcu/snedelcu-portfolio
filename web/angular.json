@@ -31,7 +31,11 @@
             "styles": ["src/styles.css"],
             "server": "src/main.server.ts",
             "outputMode": "static",
-            "polyfills": ["@angular/localize/init"]
+            "polyfills": ["@angular/localize/init"],
+            "define": {
+              "BUILD_COMMIT": "''",
+              "BUILD_DATE": "''"
+            }
           },
           "configurations": {
             "production": {
@@ -48,7 +52,12 @@
                 }
               ],
               "outputHashing": "all",
-              "localize": true
+              "localize": true,
+              "optimization": {
+                "scripts": true,
+                "styles": { "minify": true, "inlineCritical": false },
+                "fonts": true
+              }
             },
             "development": {
               "optimization": false,

@@ -70,7 +70,16 @@ export interface Cv {
   layers: Layer[];
   education: TabContent;
   teaching: TabContent;
-  footer: { heading: string; thesis: string };
+  footer: {
+    heading: string;
+    thesis: string;
+    /** Small print under the links: which build this is, and what the site counts. */
+    colophon: {
+      /** Before the commit link and its date, as in "Version a93e85e, Dec 9, 2026." */
+      version: string;
+      privacy: string;
+    };
+  };
 }
 
 /** The page's text in its build's language: English at `/`, Romanian at `/ro/`. */

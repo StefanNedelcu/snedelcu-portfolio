@@ -1,4 +1,4 @@
-import { formatPeriod, formatYears, lengthInYears, spanOf } from './period';
+import { formatDay, formatPeriod, formatYears, lengthInYears, spanOf } from './period';
 
 const english = { locale: 'en-US', month: 'short', now: 'now' } as const;
 
@@ -31,6 +31,15 @@ describe('formatYears', () => {
   it('shows the years of a period, or now while current', () => {
     expect(formatYears({ from: '2020-07', to: '2022-07' }, 'now')).toBe('2020–2022');
     expect(formatYears({ from: '2025-03' }, 'now')).toBe('2025–now');
+  });
+});
+
+describe('formatDay', () => {
+  it('formats a day in each language', () => {
+    expect(formatDay('2026-12-09', english)).toBe('Dec 9, 2026');
+    expect(formatDay('2026-12-09', { locale: 'ro', month: 'long', now: 'prezent' })).toBe(
+      '9 decembrie 2026',
+    );
   });
 });
 

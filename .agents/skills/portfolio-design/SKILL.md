@@ -142,6 +142,11 @@ Follow the Modern Web Guidance `dark-mode` and `dark-mode-toggle` guides.
 - Radii: 0.375rem for buttons, tabs, and the sliders, 0.25rem for the sliders' knobs, 0.5rem
   for the cross-section and gauge, 50% for the portrait. No other radii, no shadows, no
   gradients, no blur.
+- Footer: "Bottom of the stack", its line, and the LinkedIn and GitHub links, then small print
+  in `on-dark-soft` with links in `on-dark`: the hero's "Built with GitHub Copilot, hosted on
+  Azure." note and its link, the version ("Version" and the short commit, linked to the commit
+  on GitHub, then the commit's date), and the privacy note. Builds without a commit, such as
+  tests and the dev server, leave out the version.
 
 ## Motion
 
@@ -181,10 +186,13 @@ Follow the Modern Web Guidance `dark-mode` and `dark-mode-toggle` guides.
   or similar. Contact is LinkedIn and GitHub only. Never publish an email address, phone
   number, or street address, including in metadata and structured data.
 - Dates: "Jul 2020 – Jul 2022" for months (spaced en dash), "2020–2022" for years
-  (unspaced en dash), "now" for the current role.
+  (unspaced en dash), "now" for the current role. A single day, such as the version's date:
+  "Dec 9, 2026".
 - Company and product names as text only; no Microsoft, Azure, or GitHub logos.
 - Avoid: all-caps labels, small labels above headings, middle-dot separators, arrows in
   link or button text, numbered markers, skill bars, badge walls, counters, and emoji.
+- The privacy note in the footer describes exactly what `page-views.ts` sends. Change them
+  together.
 
 ## Languages
 
@@ -246,11 +254,55 @@ Follow the Modern Web Guidance `dark-mode` and `dark-mode-toggle` guides.
 - The portrait is AVIF at 1x, 2x, and 3x (88, 176, and 264 px) in `web/public/images`, with no
   metadata other than the sRGB colour profile.
 
+## Page views and privacy
+
+- `web/src/app/page-views.ts` counts page views: one request per page to Azure Application
+  Insights (`v2/track`), sent with `navigator.sendBeacon` after the first render. Do not add
+  Microsoft's Application Insights script or any other analytics: that script alone is 74 KB,
+  about as much as the site's own code.
+- The request carries only the page's path and address, without query or hash, and the
+  referring site's origin when it is another site. No cookies, no browser storage, and no user
+  or session identifiers.
+- Only the live origin sends page views: not previews, and not local builds. A browser that
+  sends Global Privacy Control sends nothing.
+- The ingestion origin is in `page-views.ts` and in `connect-src` of the
+  Content-Security-Policy. Change both together.
+
+## Security
+
+- `web/public/staticwebapp.config.json` sets a Content-Security-Policy for every response:
+  scripts, fonts, and images only from the site itself (images also as `data:` URLs, for the
+  icon masks), requests only to the site and Application Insights, and no framing.
+- Inline scripts run only by their SHA-256 hashes, which `web/scripts/postbuild.mjs` adds to
+  `script-src` after every build. Do not use inline event handlers such as `onclick` or
+  `onload`: hashes do not cover them. Styles may be inline, because Angular writes style
+  attributes.
+- Load nothing from other sites: no font services, CDNs, or embeds. Anything new from another
+  origin needs a change to the policy.
+- The browser tests serve the site with the same headers and fail on any policy violation.
+
+## Performance
+
+- Fonts are preloaded: `web/scripts/postbuild.mjs` adds `<link rel="preload">` for the Latin
+  and Latin Extended subsets of Mona Sans, so the page is laid out once, in Mona Sans.
+- Angular's critical CSS inlining is off (`inlineCritical: false`). The stylesheet is about
+  5 KB compressed; inlining part of it made the browser restyle the whole page a second time.
+- Static content is never hydrated: the layer text, the Education and Teaching entries, and the
+  footer are in `@defer (on immediate; hydrate never)` blocks, so the browser keeps the
+  prerendered HTML and never loads their code. Anything interactive must stay outside these
+  blocks. The layer gauge hydrates on viewport, so on phones, where it is hidden, it never
+  starts.
+- `npm run lighthouse` runs Lighthouse with its mobile settings, three times per page.
+  Accessibility, best practices, and SEO must reach 95; performance must reach 80, because its
+  score depends on the speed of the machine running it. Do not chase a perfect score at the
+  cost of the design.
+
 ## Before finishing UI work
 
 - Screenshots at 1440px and 390px wide, in light and dark themes, with and without
   reduced motion.
 - The Romanian page renders the comma-below letters.
 - `npm run e2e` passes after `npm run build`. It checks that switching language from each tab
-  lands on the same tab, and runs axe on both pages, in both themes, on every tab. CI runs it
-  too.
+  lands on the same tab, runs axe on both pages, in both themes, on every tab, and checks the
+  Content-Security-Policy. CI runs it too.
+- `npm run lighthouse` passes. CI runs it too.
