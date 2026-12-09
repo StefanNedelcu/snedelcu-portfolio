@@ -111,7 +111,7 @@ export const cvEn: Cv = {
     entries: [
       {
         title: 'Private tutor',
-        period: { from: '2016-09', to: '2020-09' },
+        period: { from: '2016-09', to: '2024-06' },
         body: 'Math for primary and secondary school pupils. Math and informatics for high-school students preparing for the Baccalaureate.',
       },
       {
