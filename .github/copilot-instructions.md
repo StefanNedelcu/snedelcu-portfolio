@@ -7,6 +7,21 @@ rules in the [Portfolio Design](../.agents/skills/portfolio-design/SKILL.md) ski
 
 Use Node.js 26 LTS. Angular CLI 22 supports Node `^22.22.3`, `^24.15`, and `>=26`.
 
+## Repository layout
+
+- [web/](../web): the Angular 22 app. Run npm and `ng` commands from this folder.
+- [infra/](../infra): Bicep for the Azure resources.
+- [.github/workflows/deploy.yml](workflows/deploy.yml): builds, tests, and deploys the site.
+  Deployment is described in the [README](../README.md#deployment).
+
+Commands, run from `web/`:
+
+| Command | Purpose |
+| --- | --- |
+| `npm start` | Dev server at http://localhost:4200 |
+| `npm test -- --watch=false` | Unit tests with Vitest, once |
+| `npm run build` | Prerendered static site in `web/dist/portfolio/browser` |
+
 ## Installed skills
 
 Copilot discovers the workspace skills in [.agents/skills](../.agents/skills):
@@ -79,7 +94,7 @@ npx.cmd --yes @playwright/cli@0.1.25 -s=portfolio snapshot
 npx.cmd --yes @playwright/cli@0.1.25 -s=portfolio close
 ```
 
-Start the application separately before opening its URL. The
+Start the app first with `npm start` in `web/`. The
 [browser configuration](../.playwright/cli.config.json) uses the installed
 Google Chrome browser.
 

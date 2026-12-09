@@ -10,7 +10,8 @@ guidance, including the frontend-design skill. The approved visual reference is
 [references/sketch-a.html](references/sketch-a.html); open it in a browser and scroll.
 Screenshots: [light](references/sketch-a-light.png), [dark](references/sketch-a-dark.png).
 When this file and the sketch disagree, this file wins. The sketch loads Mona Sans from
-Google Fonts for convenience; the site self-hosts it.
+Google Fonts for convenience, while the site self-hosts it. The sketch also predates the
+Themes and Motion rules below.
 
 ## Concept
 
@@ -29,8 +30,9 @@ stack".
 
 ## Colour tokens
 
-Define these as CSS custom properties and expose them to Tailwind through `@theme`. Do not
-hard-code hex values in components.
+The tokens live in `@theme` in [web/src/styles.css](../../../web/src/styles.css), each
+colour as `light-dark(light, dark)`. Tailwind's default palette is removed, so only these
+colours exist. Do not hard-code hex values in components.
 
 | Token | Light | Dark | Use |
 | --- | --- | --- | --- |
@@ -60,23 +62,37 @@ Check any new pair before using it: 4.5:1 for text, 3:1 for large text and UI pa
 
 ## Themes
 
-- Put `data-theme="light"` or `data-theme="dark"` on `<html>`. Set it in an inline script
-  in `<head>` before first paint, from the stored choice or `prefers-color-scheme`.
-- The toggle is a `<button>` with `aria-pressed`, labelled "Dark mode". Store the choice in
-  `localStorage`. Until the visitor chooses, follow changes to the system setting.
-- Bind Tailwind's `dark` variant to the attribute:
-  `@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));`
+Follow the Modern Web Guidance `dark-mode` and `dark-mode-toggle` guides.
+
+- The system setting is the default, handled in CSS alone, so it works even without
+  JavaScript: `<meta name="color-scheme" content="light dark">` in `<head>`,
+  `color-scheme: light dark` on `:root`, and `light-dark()` colour tokens.
+- The "Dark mode" toggle is a `<button>` with `aria-pressed`, which reflects the theme on
+  screen. It switches to the opposite of what is shown. If the new theme matches the system
+  setting, it removes the stored choice. Otherwise it stores `light` or `dark` in
+  `localStorage` under `color-scheme`. Never remove a stored choice just because the system
+  setting later changes to match it.
+- A small inline script directly after the meta tag copies a stored choice into the tag's
+  `content` before first paint. CSS maps the tag to the page:
+  `:root:has(> head > meta[name="color-scheme"][content="dark"]) { color-scheme: dark; }`,
+  and the same for `light`.
+- Do not use Tailwind's `dark:` variant: it follows only the system setting and ignores the
+  toggle. Colours need no variant, because `light-dark()` follows `color-scheme`.
 
 ## Typography
 
 - One family: Mona Sans, variable (weight 200–900, width 75–125%), self-hosted with
-  `@fontsource-variable/mona-sans`. No second family and no monospace.
+  `@fontsource-variable/mona-sans` (its `wdth.css` has both axes). No second family and no
+  monospace.
+- `font-size-adjust: 0.517` on `:root`. That is Mona Sans's x-height, so fallback fonts take
+  the same space while it loads.
 - Body: 1.125rem, line height 1.6, text column about 38rem (under 80 characters).
-- Hero name: `clamp(3.25rem, 7.2vw, 6rem)`, weight 800, width 125%, letter spacing
+  `text-wrap: balance` on headings and `text-wrap: pretty` on paragraphs.
+- Hero name: `clamp(3.25rem, 1.5rem + 5vw, 6rem)`, weight 800, width 125%, letter spacing
   -0.015em. When it wraps to two lines, line height must be at least 1.15, so the comma
-  of "Ș" never touches the "N" below it.
-- Layer headings: `clamp(3rem, 7vw, 5.75rem)`, weight 800, line height 1. Width narrows
-  with depth: Browser 125%, Full stack 108%, Services 92%, Platform 75%. The footer
+  of "Ș" never touches the "N" below it. The site uses 1.18.
+- Layer headings: `clamp(3rem, 1.25rem + 5vw, 5.75rem)`, weight 800, line height 1. Width
+  narrows with depth: Browser 125%, Full stack 108%, Services 92%, Platform 75%. The footer
   heading uses 75%.
 - Thesis line under a layer heading: 1.4rem, line height 1.45.
 - Entry title: 1.45rem, weight 700. Dates, places, and tools: 1rem in the secondary colour.
@@ -170,8 +186,9 @@ Check any new pair before using it: 4.5:1 for text, 3:1 for large text and UI pa
 ## Accessibility
 
 - Visible focus on every interactive element, as a two-tone ring that works on every
-  layer: `box-shadow: 0 0 0 2px var(--marker); outline: 2px solid var(--ink);
-  outline-offset: 2px;`. Amber alone has only 1.8:1 contrast on the light surface.
+  layer: `box-shadow: 0 0 0 2px var(--color-marker); outline: 2px solid var(--color-ink);
+  outline-offset: 2px;` (set globally in `styles.css`). Amber alone has only 1.8:1 contrast
+  on the light surface.
 - The current tab, layer, and language are also shown by weight and the `ink` colour, not
   by amber alone.
 - The cross-section is a list of links. The gauge is a `nav` labelled "Layers".
