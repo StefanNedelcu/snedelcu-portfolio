@@ -134,6 +134,27 @@ Check any new pair before using it: 4.5:1 for text, 3:1 for large text and UI pa
 - Avoid: all-caps labels, small labels above headings, middle-dot separators, arrows in
   link or button text, numbered markers, skill bars, badge walls, counters, and emoji.
 
+## Languages
+
+- English is served at the home address (`/`) and Romanian under `/ro/`. With Angular's
+  built-in i18n, set `"subPath": ""` on the English source locale. Each language is its
+  own prerendered page, with `lang="en"` or `lang="ro"`.
+- The language switch is two links, "English" and "Română", next to the theme toggle.
+  Each link has `lang` and `hreflang` set to its language. The current one has
+  `aria-current="true"`, the amber underline, and the `ink` colour. It is not a toggle:
+  no `<button>` and no `aria-pressed`. The theme button is the only toggle.
+- Switching keeps the visitor's place. Element IDs are the same in both languages: the
+  Work layers `browser`, `full-stack`, `services`, `platform`, and the tabs `education`
+  and `teaching`. The language link carries the visitor's position as the URL hash: the
+  Education or Teaching tab, or on the Work tab the current layer, such as
+  `/ro/#services`. At the top of the page there is no hash. A page opened with one of
+  these hashes shows that tab before first paint.
+- No automatic redirects: not by browser language, location, or a saved choice. The
+  language choice is not stored.
+- Every page lists both languages in `<head>`, with fully qualified URLs:
+  `hreflang="en"` and `hreflang="x-default"` point to the English page, and
+  `hreflang="ro"` points to the Romanian page.
+
 ## Romanian
 
 - Use comma-below letters: ș (U+0219), ț (U+021B), Ș (U+0218), Ț (U+021A). Never the
@@ -144,8 +165,6 @@ Check any new pair before using it: 4.5:1 for text, 3:1 for large text and UI pa
 - Dates: lowercase full month names, "septembrie 2023 – martie 2025" (spaced en dash);
   years as "2023–2025"; "prezent" for the current role ("2025–prezent").
 - Ștefan approves all Romanian copy before it ships.
-- The Romanian build has `lang="ro"`. The language switch shows "English" and "Română";
-  the current language has `aria-current="true"` and the amber underline.
 - Keep the latin-ext subset of Mona Sans; it contains the Romanian letters.
 
 ## Accessibility
@@ -165,4 +184,5 @@ Check any new pair before using it: 4.5:1 for text, 3:1 for large text and UI pa
 - Screenshots at 1440px and 390px wide, in light and dark themes, with and without
   reduced motion.
 - The Romanian page renders the comma-below letters.
+- Switching language from each tab, and from a Work layer, lands in the same place.
 - axe reports no violations.
