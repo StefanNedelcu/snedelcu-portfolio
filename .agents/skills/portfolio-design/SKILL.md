@@ -134,10 +134,11 @@ Follow the Modern Web Guidance `dark-mode` and `dark-mode-toggle` guides.
   fallback that sets `more-start` and `more-end`. Selecting a tab scrolls only the row, never the
   page, so that the whole tab is clear of the fades.
 - Work tab on desktop (64rem and wider): a sticky layer gauge, 11rem wide, 2rem below the top of
-  the viewport, on the left; layer content starts 18rem from the content edge. The gauge sits in
-  a layer that spans the Work panel, so it stops at the panel's end and never covers the footer.
-  Only the gauge box takes pointer events, so the text beside it stays selectable. Below 64rem
-  the gauge is hidden.
+  the viewport, on the right, below the hero's cross-section. Layer content keeps the page's
+  left edge, like the hero, the tabs, and the footer. The gauge sits in a layer that spans the
+  Work panel, so it stops at the panel's end and never covers the footer. Only the gauge box
+  takes pointer events, so the text beside it stays selectable. Below 64rem the gauge is
+  hidden.
 - Radii: 0.375rem for buttons, tabs, and the sliders, 0.25rem for the sliders' knobs, 0.5rem
   for the cross-section and gauge, 50% for the portrait. No other radii, no shadows, no
   gradients, no blur.
