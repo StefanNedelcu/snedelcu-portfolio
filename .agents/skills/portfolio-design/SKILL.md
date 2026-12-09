@@ -46,7 +46,7 @@ colours exist. Do not hard-code hex values in components.
 | `deep` | `#0E2138` | `#070F1A` | Footer |
 | `on-dark` | `#EAF1F7` | `#EAF1F7` | Text on dark backgrounds |
 | `on-dark-soft` | `#B9CADB` | `#B9CADB` | Secondary text in the footer |
-| `marker` | `#F2A93B` | `#F2A93B` | Current layer, current language, scroll progress, inner ring of the keyboard focus indicator. Nothing else. |
+| `marker` | `#F2A93B` | `#F2A93B` | Current layer, scroll progress, inner ring of the keyboard focus indicator. Nothing else. |
 
 Text pairs per layer. Each pair reaches WCAG AA (4.5:1 or more):
 
@@ -60,6 +60,9 @@ Text pairs per layer. Each pair reaches WCAG AA (4.5:1 or more):
 
 Check any new pair before using it: 4.5:1 for text, 3:1 for large text and UI parts.
 
+In `styles.css` the pairs are `l1-fg` and `l1-soft` through `l4-fg` and `l4-soft`. A layer
+section sets `--soft` to its secondary colour, and the entries inside it use that variable.
+
 ## Themes
 
 Follow the Modern Web Guidance `dark-mode` and `dark-mode-toggle` guides.
@@ -67,9 +70,17 @@ Follow the Modern Web Guidance `dark-mode` and `dark-mode-toggle` guides.
 - The system setting is the default, handled in CSS alone, so it works even without
   JavaScript: `<meta name="color-scheme" content="light dark">` in `<head>`,
   `color-scheme: light dark` on `:root`, and `light-dark()` colour tokens.
-- The "Dark mode" toggle is a `<button>` with `aria-pressed`, which reflects the theme on
-  screen. It switches to the opposite of what is shown. If the new theme matches the system
-  setting, it removes the stored choice. Otherwise it stores `light` or `dark` in
+- The theme control is a slider that shows only the theme it switches to: a track filled with
+  `ink`, with a knob and an icon in `surface`. While the light theme is on screen, the knob is
+  on the left and a moon on the right; while the dark theme is, the knob is on the right and a
+  sun on the left. It is a `<button>` named by visually hidden text, "Switch to dark mode" or
+  "Switch to light mode"; the knob and the icon are decorative. The icons are CSS masks drawn
+  for this site (Modern Web Guidance `icons` guide). Both names are in the markup, and CSS on
+  the meta tag and the system setting in `styles.css` hides the other with `display: none` and
+  sets `--knob` and `--theme-icon`. So the icon, the knob, and the name are right before
+  scripts run.
+- The button shows the opposite of what is on screen. If the new theme matches the system
+  setting, the stored choice is removed. Otherwise `light` or `dark` is stored in
   `localStorage` under `color-scheme`. Never remove a stored choice just because the system
   setting later changes to match it.
 - A small inline script directly after the meta tag copies a stored choice into the tag's
@@ -77,7 +88,7 @@ Follow the Modern Web Guidance `dark-mode` and `dark-mode-toggle` guides.
   `:root:has(> head > meta[name="color-scheme"][content="dark"]) { color-scheme: dark; }`,
   and the same for `light`.
 - Do not use Tailwind's `dark:` variant: it follows only the system setting and ignores the
-  toggle. Colours need no variant, because `light-dark()` follows `color-scheme`.
+  button. Colours need no variant, because `light-dark()` follows `color-scheme`.
 
 ## Typography
 
@@ -102,19 +113,25 @@ Follow the Modern Web Guidance `dark-mode` and `dark-mode-toggle` guides.
 
 - Left-aligned everywhere. Content width up to 80rem, side padding 2rem (1.25rem below a
   40rem viewport).
-- Hero, top to bottom: language switch and theme toggle (top right), portrait (5.5rem
-  circle), name, role, two-sentence story, LinkedIn and GitHub links, the "Built with
-  GitHub Copilot, hosted on Azure." note with the link "How this site is built". The
-  cross-section sits to the right on desktop and below on mobile.
+- Hero, top to bottom: the portrait (5.5rem circle) with the language control and the theme
+  slider on its right, centred with it; name, role, two-sentence story, LinkedIn and GitHub
+  links, the "Built with GitHub Copilot, hosted on Azure." note with the link "How this site
+  is built". The cross-section sits to the right on desktop and below on mobile.
 - Cross-section: the four layers as stacked bands, each a link to its section. Band height
   is `calc(2rem + years * 1.25rem)`.
-- Tabs directly under the hero: Work, Education, Teaching and volunteering. Use Angular
-  Aria tabs. All three panels must be in the prerendered HTML; do not lazy-render panel
-  content.
+- Tabs directly under the hero: Work, Education, Teaching and volunteering. All three panels
+  are in the prerendered HTML. Angular Aria provides the tab list (`ngTabs`, `ngTabList`,
+  `ngTab`). The panels are plain elements with `role="tabpanel"` and `hidden="until-found"`
+  when not selected, as in the Modern Web Guidance `tabs` guide, and a `beforematch` event
+  selects the revealed panel's tab. Do not use `ngTabPanel` or `ngTabContent`: the content
+  renders only in the browser, and hidden panels become `inert`, which blocks find-in-page.
+  Angular Aria warns in development that the tabs have no `ngTabPanel`; that is expected.
+- Panel IDs are `work`, `education`, and `teaching`; tab IDs add a `tab-` prefix.
 - Work tab on desktop (64rem and wider): a sticky layer gauge, 11rem wide, on the left;
   layer content starts after it. Below 64rem the gauge is hidden.
-- Radii: 0.375rem for buttons and tabs, 0.5rem for the cross-section and gauge, 50% for
-  the portrait. No other radii, no shadows, no gradients, no blur.
+- Radii: 0.375rem for buttons, tabs, and the theme slider, 0.25rem for the slider's knob,
+  0.5rem for the cross-section and gauge, 50% for the portrait. No other radii, no shadows, no
+  gradients, no blur.
 
 ## Motion
 
@@ -140,6 +157,8 @@ Follow the Modern Web Guidance `dark-mode` and `dark-mode-toggle` guides.
 
 ## Copy
 
+- All page text and CV data are in `web/src/app/cv/cv.en.ts`, typed by `cv.ts`. Dates are
+  stored as `YYYY-MM` or `YYYY` and formatted by `cv/period.ts`.
 - First person, plain words, active voice, sentence case. Oldest first in every tab.
 - This is not a job-search page. Do not write "hire me", "open to work", "get in touch",
   or similar. Contact is LinkedIn and GitHub only. Never publish an email address, phone
@@ -155,10 +174,11 @@ Follow the Modern Web Guidance `dark-mode` and `dark-mode-toggle` guides.
 - English is served at the home address (`/`) and Romanian under `/ro/`. With Angular's
   built-in i18n, set `"subPath": ""` on the English source locale. Each language is its
   own prerendered page, with `lang="en"` or `lang="ro"`.
-- The language switch is two links, "English" and "Română", next to the theme toggle.
-  Each link has `lang` and `hreflang` set to its language. The current one has
-  `aria-current="true"`, the amber underline, and the `ink` colour. It is not a toggle:
-  no `<button>` and no `aria-pressed`. The theme button is the only toggle.
+- The language control is a slider like the theme slider, next to it. It shows the other
+  language's code: "RO" on the English page and "EN" on the Romanian page. It is a link to
+  that page, with `lang` and `hreflang` set to its language, and its accessible name contains
+  both the code and the language name, such as "RO, Română". No flags: they stand for
+  countries, not languages. No `<button>`, checkbox, `aria-pressed`, or `aria-checked`.
 - Switching keeps the visitor's place. Element IDs are the same in both languages: the
   Work layers `browser`, `full-stack`, `services`, `platform`, and the tabs `education`
   and `teaching`. The language link carries the visitor's position as the URL hash: the
@@ -195,6 +215,8 @@ Follow the Modern Web Guidance `dark-mode` and `dark-mode-toggle` guides.
 - Layer sections have `tabindex="-1"`, so focus moves to the section when a gauge or
   cross-section link is followed.
 - Every image has meaningful alternative text; the portrait's describes the person.
+- The portrait is AVIF at 1x, 2x, and 3x (88, 176, and 264 px) in `web/public/images`, with no
+  metadata other than the sRGB colour profile.
 
 ## Before finishing UI work
 

@@ -10,6 +10,13 @@
       content="Ștefan Nedelcu, software engineer at Microsoft on the Azure Storage API."
     />
     <meta name="color-scheme" content="light dark" />
+    <script>
+      // Apply a theme chosen with the theme button before first paint. See theme-button.ts.
+      try {
+        document.querySelector('meta[name="color-scheme"]').content =
+          localStorage.getItem('color-scheme') ?? 'light dark';
+      } catch {}
+    </script>
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   </head>
   <body>
