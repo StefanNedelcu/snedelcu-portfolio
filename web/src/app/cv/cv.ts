@@ -1,5 +1,6 @@
-import { InjectionToken } from '@angular/core';
+import { inject, InjectionToken, LOCALE_ID } from '@angular/core';
 import { cvEn } from './cv.en';
+import { cvRo } from './cv.ro';
 
 export type TabId = 'work' | 'education' | 'teaching';
 export type LayerId = 'browser' | 'full-stack' | 'services' | 'platform';
@@ -43,6 +44,8 @@ export interface Cv {
     now: string;
   };
   name: string;
+  /** The page's meta description, for search results. */
+  description: string;
   role: string;
   story: string;
   portraitAlt: string;
@@ -50,6 +53,16 @@ export interface Cv {
   built: { note: string; linkLabel: string; linkHref: string };
   /** Visually hidden names of the theme slider: the theme it switches to. */
   themeButton: { toDark: string; toLight: string };
+  /** The language slider: a link to the page in the other language. */
+  otherLanguage: {
+    /** Shown on the slider, such as "RO". */
+    code: string;
+    /** The language's own name, such as "Română", added to the link's accessible name. */
+    name: string;
+    /** BCP 47 tag for `lang` and `hreflang`. */
+    lang: string;
+    path: string;
+  };
   crossSectionCaption: string;
   /** Accessible name of the Work tab's layer navigation. */
   gaugeLabel: string;
@@ -60,4 +73,8 @@ export interface Cv {
   footer: { heading: string; thesis: string };
 }
 
-export const CV = new InjectionToken<Cv>('CV', { providedIn: 'root', factory: () => cvEn });
+/** The page's text in its build's language: English at `/`, Romanian at `/ro/`. */
+export const CV = new InjectionToken<Cv>('CV', {
+  providedIn: 'root',
+  factory: () => (inject(LOCALE_ID).startsWith('ro') ? cvRo : cvEn),
+});

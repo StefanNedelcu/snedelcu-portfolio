@@ -16,44 +16,12 @@ const storageKey = 'color-scheme';
 @Component({
   selector: 'app-theme-button',
   template: `
-    <button type="button" (click)="switchTheme()">
+    <button class="slider" type="button" (click)="switchTheme()">
       <span class="to-dark sr-only">{{ text.toDark }}</span>
       <span class="to-light sr-only">{{ text.toLight }}</span>
     </button>
   `,
   styles: `
-    button {
-      --inset: 3px;
-      --knob-size: 1.625rem;
-      --knob-space: calc(var(--knob-size) + var(--inset));
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      inline-size: 4.5rem;
-      block-size: 2.25rem;
-      padding-inline: calc((1 - var(--knob, 0)) * var(--knob-space))
-        calc(var(--knob, 0) * var(--knob-space));
-      border: 2px solid var(--color-ink);
-      border-radius: 0.375rem;
-      background: var(--color-ink);
-      color: var(--color-surface);
-      cursor: pointer;
-    }
-
-    /* The knob. */
-    button::before {
-      content: '';
-      position: absolute;
-      inset-block: var(--inset);
-      inset-inline-start: calc(
-        var(--inset) + var(--knob, 0) * (100% - var(--knob-size) - 2 * var(--inset))
-      );
-      inline-size: var(--knob-size);
-      border-radius: 0.25rem;
-      background: var(--color-surface);
-    }
-
     /* The icon of the theme to switch to, drawn in the text colour (Modern Web Guidance icons). */
     button::after {
       content: '';
@@ -64,19 +32,6 @@ const storageKey = 'color-scheme';
       mask: var(--theme-icon) no-repeat center / contain;
       pointer-events: none;
       forced-color-adjust: none;
-    }
-
-    @media (prefers-reduced-motion: no-preference) {
-      button::before {
-        transition: inset-inline-start 180ms ease-out;
-      }
-    }
-
-    @media (forced-colors: active) {
-      button::before {
-        forced-color-adjust: none;
-        background: ButtonText;
-      }
     }
   `,
 })

@@ -3,12 +3,13 @@ import { CareerTabState } from './cv/career-tab-state';
 import { CV } from './cv/cv';
 import { lengthInYears, spanOf } from './cv/period';
 import { PeriodPipe } from './cv/period-pipe';
+import { LanguageLink } from './language-link';
 import { layerStyles } from './layer-styles';
 import { ThemeButton } from './theme-button';
 
 @Component({
   selector: 'app-hero',
-  imports: [PeriodPipe, ThemeButton],
+  imports: [LanguageLink, PeriodPipe, ThemeButton],
   template: `
     <header
       class="mx-auto max-w-page px-8 pt-16 pb-20 max-lg:pt-12 max-lg:pb-16 max-sm:px-5 max-sm:pt-8 max-sm:pb-14"
@@ -26,7 +27,10 @@ import { ThemeButton } from './theme-button';
           height="88"
           [alt]="cv.portraitAlt"
         />
-        <app-theme-button />
+        <div class="flex items-center gap-3">
+          <app-language-link />
+          <app-theme-button />
+        </div>
       </div>
       <div
         class="mt-7 grid items-end gap-x-20 gap-y-12 lg:grid-cols-[minmax(0,1.35fr)_minmax(19rem,1fr)]"

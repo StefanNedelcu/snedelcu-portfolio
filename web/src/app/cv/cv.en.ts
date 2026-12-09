@@ -3,6 +3,7 @@ import type { Cv } from './cv';
 export const cvEn: Cv = {
   dates: { locale: 'en-US', month: 'short', now: 'now' },
   name: 'Ștefan Nedelcu',
+  description: 'Ștefan Nedelcu, software engineer at Microsoft on the Azure Storage API.',
   role: 'Software engineer at Microsoft, on the Azure Storage API.',
   story:
     'My work has moved steadily down the stack: from web screens, to banking services, to the code that parses, authorizes, throttles and bills every Azure Storage request. I also teach Cloud Computing with Azure at the University of Bucharest.',
@@ -17,6 +18,7 @@ export const cvEn: Cv = {
     linkHref: 'https://github.com/StefanNedelcu/snedelcu-portfolio',
   },
   themeButton: { toDark: 'Switch to dark mode', toLight: 'Switch to light mode' },
+  otherLanguage: { code: 'RO', name: 'Română', lang: 'ro', path: '/ro/' },
   crossSectionCaption: 'Each layer is one stretch of my career. Thicker means longer.',
   gaugeLabel: 'Layers',
   tabs: {

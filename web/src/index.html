@@ -18,8 +18,43 @@
       } catch {}
     </script>
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link
+      rel="alternate"
+      hreflang="en"
+      href="https://black-ocean-0bdd15410.8.azurestaticapps.net/"
+    />
+    <link
+      rel="alternate"
+      hreflang="ro"
+      href="https://black-ocean-0bdd15410.8.azurestaticapps.net/ro/"
+    />
+    <link
+      rel="alternate"
+      hreflang="x-default"
+      href="https://black-ocean-0bdd15410.8.azurestaticapps.net/"
+    />
   </head>
   <body>
     <app-root></app-root>
+    <script>
+      // Show the tab named in the URL hash, such as /ro/#teaching from the language link, before
+      // first paint. CareerTabs shows the same tab once the app starts. See career-tabs.ts.
+      (() => {
+        const id = location.hash.slice(1);
+        if (id !== 'education' && id !== 'teaching') {
+          return;
+        }
+        for (const panel of document.querySelectorAll('[role="tabpanel"]')) {
+          if (panel.id === id) {
+            panel.removeAttribute('hidden');
+          } else {
+            panel.setAttribute('hidden', 'until-found');
+          }
+        }
+        for (const tab of document.querySelectorAll('[role="tab"]')) {
+          tab.setAttribute('aria-selected', String(tab.id === `tab-${id}`));
+        }
+      })();
+    </script>
   </body>
 </html>

@@ -20,8 +20,10 @@ Commands, run from `web/`:
 | Command | Purpose |
 | --- | --- |
 | `npm start` | Dev server at http://localhost:4200 |
+| `npm run start:ro` | The same, with the Romanian page |
 | `npm test -- --watch=false` | Unit tests with Vitest, once |
-| `npm run build` | Prerendered static site in `web/dist/portfolio/browser` |
+| `npm run build` | Prerendered static site in `web/dist/portfolio/browser`: English at `/`, Romanian at `/ro/` |
+| `npm run e2e` | Browser and accessibility tests (Playwright and axe) against the build |
 
 ## Installed skills
 
