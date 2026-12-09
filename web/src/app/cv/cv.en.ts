@@ -120,11 +120,6 @@ export const cvEn: Cv = {
         body: 'Taught block-based programming to children aged 7 to 14, in a Scratch-like environment.',
       },
       {
-        title: 'Mentor, Equilobe Software',
-        period: { from: '2020', to: '2022' },
-        body: 'Pair programming, code reviews, and technical support for new team members and interns.',
-      },
-      {
         title: 'Volunteer, UEFA EURO 2020',
         period: { from: '2021-05', to: '2021-07' },
         body: 'Welcomed and guided spectators at the four matches played at Bucharest’s National Arena.',
