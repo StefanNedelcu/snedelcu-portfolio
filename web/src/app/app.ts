@@ -7,6 +7,7 @@ import { SiteFooter } from './site-footer';
   selector: 'app-root',
   imports: [CareerTabs, Hero, SiteFooter],
   template: `
+    <div class="scroll-progress" aria-hidden="true"></div>
     <app-hero />
     <main>
       <app-career-tabs />

@@ -18,6 +18,7 @@ export const cvEn: Cv = {
   },
   themeButton: { toDark: 'Switch to dark mode', toLight: 'Switch to light mode' },
   crossSectionCaption: 'Each layer is one stretch of my career. Thicker means longer.',
+  gaugeLabel: 'Layers',
   tabs: {
     label: 'Career story',
     work: 'Work',

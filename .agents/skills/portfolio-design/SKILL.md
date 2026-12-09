@@ -127,21 +127,31 @@ Follow the Modern Web Guidance `dark-mode` and `dark-mode-toggle` guides.
   renders only in the browser, and hidden panels become `inert`, which blocks find-in-page.
   Angular Aria warns in development that the tabs have no `ngTabPanel`; that is expected.
 - Panel IDs are `work`, `education`, and `teaching`; tab IDs add a `tab-` prefix.
-- Work tab on desktop (64rem and wider): a sticky layer gauge, 11rem wide, on the left;
-  layer content starts after it. Below 64rem the gauge is hidden.
+- The tab row stays on one line. When the tabs do not fit, it scrolls sideways with a hidden
+  scrollbar, and each edge with more tabs beyond it fades out, as in the Modern Web Guidance
+  `tabs` guide: a mask driven by the row's own scroll position, with an IntersectionObserver
+  fallback that sets `more-start` and `more-end`. Selecting a tab scrolls only the row, never the
+  page, so that the whole tab is clear of the fades.
+- Work tab on desktop (64rem and wider): a sticky layer gauge, 11rem wide, 2rem below the top of
+  the viewport, on the left; layer content starts 18rem from the content edge. The gauge sits in
+  a layer that spans the Work panel, so it stops at the panel's end and never covers the footer.
+  Only the gauge box takes pointer events, so the text beside it stays selectable. Below 64rem
+  the gauge is hidden.
 - Radii: 0.375rem for buttons, tabs, and the theme slider, 0.25rem for the slider's knob,
   0.5rem for the cross-section and gauge, 50% for the portrait. No other radii, no shadows, no
   gradients, no blur.
 
 ## Motion
 
-- One scroll-driven animation: a 4px amber bar at the top of the viewport fills with page
-  scroll. Build it in CSS with `animation-timeline: scroll(root)` inside
-  `@media (prefers-reduced-motion: no-preference)` and
-  `@supports (animation-timeline: scroll())`. It is decorative: `aria-hidden="true"` and no
-  JavaScript fallback.
+- One scroll-driven animation that moves: a 4px amber bar at the top of the viewport fills with
+  page scroll. Build it in CSS with `animation-timeline: scroll(root)` inside
+  `@media screen and (prefers-reduced-motion: no-preference)` and
+  `@supports (animation-timeline: scroll())`; `screen` keeps it off printouts. It is decorative:
+  `aria-hidden="true"` and no JavaScript fallback.
 - Declare `animation-timeline` after the `animation` shorthand, and give the animation a
   non-zero duration such as `1ms`; Firefox requires it.
+- The tab row's edge fades also follow a scroll timeline, but they are a scroll hint, not
+  motion, so they stay on with reduced motion.
 - The layer gauge is a scrollspy, not an animation: it marks the layer that crosses the
   middle of the viewport. Build it with the Modern Web Guidance `scrollspy` guide:
   `scroll-target-group: auto` and `:target-current` where supported, an
@@ -149,8 +159,13 @@ Follow the Modern Web Guidance `dark-mode` and `dark-mode-toggle` guides.
   `aria-current="true"` on the current link. It stays on with reduced motion, because it
   changes state, not position. The reference sketch uses view timelines for the gauge;
   follow this rule instead.
-- Tab changes may use a short View Transition cross-fade (150–200ms).
-- Do not add fade-in or slide-up entrances, card hover effects, parallax, or scroll event
+- With `:target-current`, copy the current link to `aria-current` after `scrollend`, one
+  rendering step later: after an instant jump, Chrome fires `scrollend` before it updates
+  `:target-current`.
+- A tab chosen in the tab list cross-fades with a root View Transition of 180ms. Links,
+  find-in-page, and the URL hash switch tabs at once, so that the browser can scroll to the
+  target.
+- Do not add fade-in or slide-up entrances, card hover effects, parallax, or `scroll` event
   listeners.
 - With `prefers-reduced-motion: reduce`: no progress bar, no View Transitions, and
   `scroll-behavior: auto`.
@@ -209,6 +224,9 @@ Follow the Modern Web Guidance `dark-mode` and `dark-mode-toggle` guides.
   layer: `box-shadow: 0 0 0 2px var(--color-marker); outline: 2px solid var(--color-ink);
   outline-offset: 2px;` (set globally in `styles.css`). Amber alone has only 1.8:1 contrast
   on the light surface.
+- Tabs draw the same two colours inside the tab, with `outline-offset: -2px` and
+  `box-shadow: inset 0 0 0 4px var(--color-marker)`, because the scrolling tab row clips
+  anything outside it.
 - The current tab, layer, and language are also shown by weight and the `ink` colour, not
   by amber alone.
 - The cross-section is a list of links. The gauge is a `nav` labelled "Layers".
